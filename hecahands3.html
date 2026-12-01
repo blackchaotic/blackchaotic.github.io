@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>60-Card Millennium + Hecahands — Master Duel Presentation</title>
+  <style>
+    :root {
+      --bg-base: #0b0e17;
+      --bg-surface: #131826;
+      --bg-card: #1a2133;
+      --bg-elevated: #222b42;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(212, 175, 55, 0.45);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.14);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+      --teal: #14b8a6;
+      --pink: #ec4899;
+      --blue: #3b82f6;
+      --orange: #f97316;
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #191d36 0%, var(--bg-base) 55%, #070910 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Top Presentation Bar */
+    .topbar {
+      height: 54px;
+      padding: 0 20px;
+      background: rgba(11, 14, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--gold), #b45309);
+      color: #0b0e17;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-accent);
+    }
+
+    .btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #fde047;
+    }
+
+    .art-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 7.7%;
+      background: linear-gradient(90deg, var(--gold), var(--purple));
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Slide Viewport */
+    .stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 32px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1320px;
+      height: 100%;
+      background: linear-gradient(160deg, rgba(26, 33, 51, 0.92), rgba(15, 20, 34, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 28px 36px;
+      overflow-y: auto;
+      user-select: text;
+      animation: slideIn 0.24s ease-out;
+    }
+
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.994); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Custom Scrollbar inside slides */
+    .slide::-webkit-scrollbar { width: 6px; }
+    .slide::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 3px; }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .slide-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(90deg, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-tag {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Hero Title Slide */
+    .hero-slide {
+      justify-content: center;
+      align-items: flex-start;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.22), transparent 45%),
+        radial-gradient(circle at 20% 85%, rgba(234, 179, 8, 0.18), transparent 45%),
+        linear-gradient(160deg, #161d30, #0c101c);
+      padding: 48px 56px;
+    }
+
+    .hero-title {
+      font-size: 2.75rem;
+      font-weight: 900;
+      line-height: 1.12;
+      margin: 10px 0 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title span {
+      color: var(--gold);
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      line-height: 1.68;
+      color: #cbd5e1;
+      max-width: 980px;
+      margin-bottom: 24px;
+    }
+
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+
+    .pillar-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .pillar-card h3 {
+      font-size: 0.95rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .pillar-card p {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    /* Typography & Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .panel h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.93rem;
+      line-height: 1.62;
+      color: #e2e8f0;
+    }
+
+    .bullet-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .sub-list {
+      list-style: none;
+      margin-top: 6px;
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 2px solid rgba(168, 85, 247, 0.4);
+    }
+
+    .sub-list li {
+      padding-left: 10px;
+      font-size: 0.89rem;
+    }
+
+    .sub-list li::before {
+      content: "•";
+      color: var(--purple);
+    }
+
+    /* Combo Step Cards */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.028);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      align-items: start;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold), #ca8a04);
+      color: #0b0e17;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .step-body {
+      font-size: 0.91rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+
+    .step-title {
+      font-weight: 700;
+      color: #fde047;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .callout {
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #f3e8ff;
+    }
+
+    .callout strong {
+      color: #e9d5ff;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      line-height: 1.5;
+      vertical-align: middle;
+      color: #e2e8f0;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .qty-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      color: #fde047;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    /* INLINE CARD ARTWORK STYLING */
+    .card-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 1px 7px 1px 2px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      vertical-align: middle;
+      line-height: 1.25;
+      font-weight: 650;
+      font-size: 0.88em;
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      text-decoration: none;
+    }
+
+    .card-inline:hover {
+      transform: translateY(-1px) scale(1.03);
+      border-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      z-index: 5;
+    }
+
+    .card-inline img {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      object-fit: cover;
+      object-position: center 22%;
+      flex-shrink: 0;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Larger inline artwork inside Decklist tables */
+    table .card-inline img {
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+    }
+
+    table .card-inline {
+      padding: 2px 9px 2px 3px;
+      font-size: 0.9rem;
+    }
+
+    /* Pure Icon Mode (replaces text with artwork only, showing name on hover) */
+    body.art-only-mode .card-inline {
+      padding: 1px;
+      gap: 0;
+      border-radius: 5px;
+    }
+
+    body.art-only-mode .card-inline .card-label {
+      display: none;
+    }
+
+    body.art-only-mode .card-inline img {
+      width: 30px;
+      height: 30px;
+    }
+
+    body.art-only-mode table .card-inline img {
+      width: 42px;
+      height: 42px;
+    }
+
+    /* Frame-type border accents */
+    .card-inline[data-frame="fusion"] { border-color: rgba(168, 85, 247, 0.65); background: rgba(168, 85, 247, 0.16); }
+    .card-inline[data-frame="xyz"]    { border-color: rgba(234, 179, 8, 0.65);  background: rgba(15, 23, 42, 0.85); }
+    .card-inline[data-frame="link"]   { border-color: rgba(59, 130, 246, 0.65); background: rgba(59, 130, 246, 0.16); }
+    .card-inline[data-frame="spell"]  { border-color: rgba(20, 184, 166, 0.65); background: rgba(20, 184, 166, 0.15); }
+    .card-inline[data-frame="trap"]   { border-color: rgba(236, 72, 153, 0.65); background: rgba(236, 72, 153, 0.15); }
+    .card-inline[data-frame="monster"]{ border-color: rgba(249, 115, 22, 0.55); background: rgba(249, 115, 22, 0.13); }
+
+    /* Floating Card Hover/Click Inspector */
+    .card-tooltip {
+      position: fixed;
+      z-index: 999;
+      width: 320px;
+      background: rgba(12, 16, 28, 0.97);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      display: flex;
+      gap: 12px;
+    }
+
+    .card-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-tooltip img {
+      width: 96px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .card-tooltip-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    .card-tooltip-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #fde047;
+      line-height: 1.25;
+    }
+
+    .card-tooltip-meta {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .card-tooltip-desc {
+      font-size: 0.74rem;
+      line-height: 1.42;
+      color: #cbd5e1;
+      max-height: 86px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+    }
+
+    /* Footer Controls */
+    .footerbar {
+      height: 52px;
+      padding: 0 24px;
+      background: rgba(11, 14, 23, 0.9);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Slide Overview Modal */
+    .overview-modal {
+      display: none;
+      position: fixed;
+      inset: 54px 0 52px 0;
+      background: rgba(7, 9, 16, 0.94);
+      backdrop-filter: blur(14px);
+      z-index: 80;
+      padding: 28px 40px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: block;
+    }
+
+    .overview-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .overview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .overview-card:hover, .overview-card.current {
+      border-color: var(--gold);
+      background: var(--bg-elevated);
+    }
+
+    .overview-card .num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .overview-card .title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #f8fafc;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .pillar-grid { grid-template-columns: 1fr; }
+      .stage { padding: 12px; }
+      .slide { padding: 18px 20px; }
+      .hero-title { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header class="topbar no-card-replace">
+    <div class="brand">
+      <span class="brand-badge">Master Duel Guide</span>
+      <span>60-Card Millennium + Hecahands</span>
+    </div>
+    <div class="toolbar-controls">
+      <span class="art-status" id="artStatus">Loading card artworks…</span>
+      <button class="btn" id="toggleArtModeBtn" title="Switch between Artwork + Name and Pure Inline Artwork">
+        🖼️ Mode: Art + Name
+      </button>
+      <button class="btn" id="overviewBtn">📑 All Slides</button>
+      <button class="btn" id="fullscreenBtn">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Slide Overview Drawer -->
+  <div class="overview-modal no-card-replace" id="overviewModal">
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- Presentation Stage -->
+  <main class="stage" id="stage">
+
+    <!-- SLIDE 1: TITLE & CORE THESIS -->
+    <section class="slide hero-slide active" data-title="Overview & Core Philosophy">
+      <div class="slide-kicker">Yu-Gi-Oh! Master Duel · 60-Card Combo / Control Hybrid</div>
+      <h1 class="hero-title">60-Card <span>Millennium + Hecahands</span></h1>
+      <p class="hero-lead">
+        A 60-card <strong>Millennium + Hecahands</strong> pile works in Master Duel because both engines generate bodies and backrow without spending your Normal Summon, while the 60-card shell dilutes the hard bricks both archetypes naturally carry (Exodia pieces, S/T-zone monsters, Counter Traps, and Level 7 DARK Hecahands).
+      </p>
+      <div class="pillar-grid">
+        <div class="pillar-card">
+          <h3>1. Zero-Normal-Summon Engines</h3>
+          <p>Sengenjin Wakes from a Millennium and Hecahands Ibtel / Hecahands Yadel build full Rank 8 and Illusion Fusion boards while leaving your Normal Summon open for Nightmare Apprentice or handtrap tuners.</p>
+        </div>
+        <div class="pillar-card">
+          <h3>2. Free Send Fodder & Mill Payoffs</h3>
+          <p>Spent Wedju Temple and S/T-zone Millennium monsters pay the activation cost of The Hidden Hecahands, while The Zombie Vampire triggers Hecahands Ibtel and Hecahands Yadel directly from Deck.</p>
+        </div>
+        <div class="pillar-card">
+          <h3>3. Non-Destruction Stealing</h3>
+          <p>Hecahands Godos, Hecahands Xeno, Ib'al-Hecahands, and Hecahands Jauzah steal opponent monsters and Extra Deck pieces, turning stolen bodies into Contact Fusion material.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ENGINE SYNERGY & TURN 1 SEQUENCING -->
+    <section class="slide" data-title="Engine Synergy & Turn 1 Sequencing">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Core Mechanics</div>
+          <h2 class="slide-title">Engine Synergy &amp; Turn 1 Sequencing</h2>
+        </div>
+        <span class="slide-tag">Resource Loop</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Fueling Backrow &amp; Rank 8 Mills</h3>
+          <ul class="bullet-list">
+            <li>
+              <strong>Fuel The Hidden Hecahands with spent Millennium cards:</strong> The Hidden Hecahands requires sending one other card you control to the GY at activation to get its bonus Set (Ib'al-Hecahands, Yad'al-Hecahands, or Hecahands Tartaros). Always resolve Wedju Temple or place a spare Millennium card in the Spell/Trap Zone first, then send that leftover card as cost so you keep full monster presence on board.
+            </li>
+            <li>
+              <strong>Bridge into The Zombie Vampire to activate Hecahands GY triggers:</strong> Pairing Sengenjin Wakes from a Millennium with another Level 8—either Snake-Eyes Doomed Dragon (from two S/T-zone Millennium monsters) or Hecahands Jauzah—gives instant Rank 8 access. Milling 4 from both decks creates three payoffs at once:
+              <ul class="sub-list">
+                <li>Triggers <strong>Hecahands Ibtel</strong> (revives another Hecahands from GY) and <strong>Hecahands Yadel</strong> (Sets a Hecahands Spell/Trap from GY).</li>
+                <li>Loads your GY for <strong>Hecahands Tartaros</strong> banishing Fusions and <strong>The Hidden Hecahands</strong>'s GY effect.</li>
+                <li>Seeds your <em>opponent's</em> GY on Turn 1 so <strong>Hecahands Godos</strong> has live Quick-Effect targets during their Main Phase.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Self-Triggering Level 7s &amp; Contact Fusion</h3>
+          <ul class="bullet-list">
+            <li>
+              <strong>Self-trigger your Level 7 DARK Hecahands (Hecahands Breus, Hecahands Gaigas, Hecahands Godos):</strong> Banish The Hidden Hecahands from your GY during your Main Phase to make the opponent draw 1 and discard 1. Because that draw happens outside the Draw Phase, any Breus, Gaigas, or Godos in your hand immediately meets its Special Summon condition.
+            </li>
+            <li>
+              <strong>Convert stolen monsters into Hecahands Jauzah or Hecahands Tartaros material:</strong> If Breus (hand rip), Gaigas (top-3 Deck rip), or The Zombie Vampire lands a monster owned by your opponent, immediately tribute it with an Illusion monster to contact-summon <strong>Hecahands Jauzah</strong>. Jauzah searches any Hecahands card from Deck or GY and serves as another Level 8 body for Rank 8 Xyz plays.
+            </li>
+          </ul>
+          <div class="callout" style="margin-top: 14px;">
+            <strong>Golden Rule of Turn 1 Sequencing:</strong> Use Millennium cards to generate a Rank 8 The Zombie Vampire and send fodder for The Hidden Hecahands, and let The Zombie Vampire or Gaigas supply an opponent-owned monster to contact-summon Hecahands Jauzah.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: MILLENNIUM ANKH CONFLICT -->
+    <section class="slide" data-title="Handling the Millennium Ankh Conflict">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Exodia Variant Sequencing</div>
+          <h2 class="slide-title">Handling the Millennium Ankh Conflict</h2>
+        </div>
+        <span class="slide-tag">Exodia Builds</span>
+      </div>
+      <p style="font-size: 0.93rem; color: #cbd5e1;">
+        If your 60-card list runs the full Exodia package (Millennium Ankh + The Unstoppable Exodia Incarnate) instead of just the Millennium Rank-8 engine, sequencing errors will shut off your own Hecahands backrow.
+      </p>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%;">Scenario</th>
+              <th style="width: 36%;">What Happens with Millennium Ankh</th>
+              <th style="width: 40%;">Optimal Play</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Activating Millennium Ankh with Hecahands on board</strong></td>
+              <td>Millennium Ankh shuffles <em>all</em> face-up non-Millennium/non-Exodia Monster Cards you control (including S/T-zone Monster Cards) back into the Deck and locks your Summons for the rest of the turn.</td>
+              <td>Keep <strong>Hecahands Tartaros</strong> Set or hold a DARK Hecahands (Hecahands Breus / Hecahands Gaigas / Hecahands Godos) in hand so you can put a Hecahands monster back on field during the opponent's turn—otherwise Ib'al-Hecahands and Yad'al-Hecahands stay dead.</td>
+            </tr>
+            <tr>
+              <td><strong>Opening both engines cleanly</strong></td>
+              <td>Trying to force both boards on Turn 1 often trades away your Hecahands monster or over-commits into board breakers.</td>
+              <td>Lead with the Hecahands line (Hecahands Xeno or Hecahands Jauzah + Counter Traps). Hold Millennium Ankh in hand to <strong>skip the 2,000 LP costs</strong> on Sengenjin Wakes from a Millennium / Golem that Guards the Millennium Treasures and save Millennium Ankh as a Turn 3 crack-back or backup play if handtrapped.</td>
+            </tr>
+            <tr>
+              <td><strong>Ending on The Unstoppable Exodia Incarnate + Hecahands traps</strong></td>
+              <td>The Unstoppable Exodia Incarnate handles Spell/Trap negation while Ib'al-Hecahands covers monster effects.</td>
+              <td>Pair The Unstoppable Exodia Incarnate with Hecahands Tartaros Set (fusing from GY on the opponent's turn) + Ib'al-Hecahands, then use Exxod Fires of Rage only after you finish extracting value from stolen monsters.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: MASTER DUEL LADDER & BO1 TIPS -->
+    <section class="slide" data-title="Master Duel Ladder & Bo1 Gameplay Tips">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Best-of-1 Optimization</div>
+          <h2 class="slide-title">Master Duel Ladder &amp; Bo1 Gameplay Tips</h2>
+        </div>
+        <span class="slide-tag">Tactical Execution</span>
+      </div>
+      <div class="panel">
+        <ul class="bullet-list">
+          <li>
+            <strong>Play low to the ground under Maxx "C" and Mulcharmies:</strong> Both engines have strong 1-to-2 summon pivot lines. If hit with Maxx "C" or Mulcharmy Fuwalos, avoid chasing Rank 8 Xyz extensions—use Hecahands Yadel and The Hidden Hecahands to Set Ib'al-Hecahands / Yad'al-Hecahands, and remember that the opponent's very first draw off Maxx "C" triggers any Hecahands Godos, Hecahands Breus, or Hecahands Gaigas in your hand for free.
+          </li>
+          <li>
+            <strong>Set your Activation Toggle to ON with Hecahands Xeno:</strong> Fire Hecahands Xeno's Quick Effect during your own Main Phase <em>and</em> early in the opponent's Main Phase to inspect 2 random face-down Extra Deck cards and summon 1 before they can access critical 1-of combo pieces.
+          </li>
+          <li>
+            <strong>Bait destruction onto Hecahands Xeno instead of negating it:</strong> Many ladder opponents skim Hecahands Xeno's text and try to pop it. If a Fusion Summoned Hecahands Xeno is destroyed by an opponent's card effect, you steal <em>any number</em> of monsters they control—let destruction effects resolve on Xeno whenever their board is developed rather than spending Ib'al-Hecahands or Yad'al-Hecahands to save it.
+          </li>
+          <li>
+            <strong>Respect your Life Points:</strong> Every unrevealed Millennium summon costs 2,000 LP, and Illusion battle protection prevents monster destruction—<em>not</em> battle damage. Paying 4,000+ LP puts you in immediate lethal range against going-second OTK decks on the Master Duel ladder. Keep unused Hecahands in Defense Position (Hecahands Gaigas 2800 DEF, Hecahands Dandalos 3000 DEF, Hecahands Xeno 3500 DEF) whenever you drop below 4,000 LP.
+          </li>
+          <li>
+            <strong>Use Hecahands Dandalos to bypass stall boards:</strong> Because Hecahands monsters cannot destroy opposing monsters by battle, large monsters can wall you out of lethal damage. Pivot into <strong>Hecahands Dandalos</strong> to steal an opponent's blocker and let all your Hecahands Fusions and stolen monsters <strong>attack directly</strong> over their board (Hecahands Xeno 3400 + Hecahands Dandalos 2900 + a stolen body easily clears 8,000 LP).
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: 60-CARD DECKBUILDING RATIOS & TECH CHOICES -->
+    <section class="slide" data-title="60-Card Deckbuilding Ratios & Tech Choices">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Deck Theory</div>
+          <h2 class="slide-title">60-Card Deckbuilding Ratios &amp; Tech Choices</h2>
+        </div>
+        <span class="slide-tag">Consistency &amp; Recursion</span>
+      </div>
+      <div class="grid-3">
+        <div class="panel">
+          <h3>Trim Level 7 DARK Hecahands</h3>
+          <p style="font-size: 0.91rem; line-height: 1.6; color: #e2e8f0;">
+            Even at 60 cards, avoid maxing out all three Level 7s (Hecahands Breus, Hecahands Gaigas, Hecahands Godos)—running 1–2 of your preferred names (prioritizing Hecahands Godos for Turn 1 disruption and Hecahands Breus for hand info/rip) keeps opening hands from clogging while leaving them searchable off Hecahands Ibtel, The Hidden Hecahands, and Nightmare Apprentice.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Maximize GY-Positive Extenders</h3>
+          <p style="font-size: 0.91rem; line-height: 1.6; color: #e2e8f0;">
+            In a 60-card Master Duel build, <strong>That Grass Looks Greener</strong>, <strong>Triple Tactics Thrust</strong>, and <strong>Nightmare Apprentice</strong> glue both halves together. Nightmare Apprentice searches any Hecahands monster on summon (giving Hecahands Ibtel / Hecahands Yadel access without using your Hecahands reveals) and discards dead cards—such as Ibtel, Yadel, or Hecahands Mankibuel—for immediate GY recursion.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Track Banished Resources</h3>
+          <p style="font-size: 0.91rem; line-height: 1.6; color: #e2e8f0;">
+            Hecahands Tartaros banishes Fusion materials from field/GY, and pure Hecahands lacks an in-archetype way to recover banished monsters. Use <strong>Hecahands Mankibuel</strong> (fusing from hand/field into the GY, then recovering itself when an Illusion Fusion hits the GY) and Hecahands Jauzah's contact-fusion summon first in grind games so Hecahands Ibtel and Hecahands Yadel stay in rotation in your GY.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: LINE 1 FULL CEILING -->
+    <section class="slide" data-title="Combo Line 1: Sengenjin + Hecahands Yadel">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Turn 1 Combo Walkthrough</div>
+          <h2 class="slide-title">Line 1: Sengenjin + Hecahands Yadel (Full Ceiling)</h2>
+        </div>
+        <span class="slide-tag">Requires: Sengenjin + Yadel + 1 Monster</span>
+      </div>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <span class="step-title">Open with Sengenjin into Golem:</span>
+            Place <strong>Sengenjin Wakes from a Millennium</strong> in your Spell/Trap Zone, pay 2,000 LP (or reveal Millennium Ankh) to Special Summon it (Level 8), and add <strong>Golem that Guards the Millennium Treasures</strong>. Place Golem that Guards the Millennium Treasures in the Spell/Trap Zone, pay 2,000 LP to Special Summon it (Level 6), and add <strong>Wedju Temple</strong>.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <span class="step-title">Summon Snake-Eyes Doomed Dragon via Wedju Temple:</span>
+            Activate <strong>Wedju Temple</strong> to place your spare monster from hand plus 1 Millennium monster from Deck (such as Shield of the Millennium Dynasty or a second Sengenjin Wakes from a Millennium) face-up in your Spell/Trap Zone. Send both Spell/Trap-Zone Monster Cards to the GY to Special Summon <strong>Snake-Eyes Doomed Dragon</strong> (Level 8). If that spare monster was an extra Hecahands Ibtel or Hecahands Yadel, sending it triggers its GY effect immediately.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <span class="step-title">Overlay into The Zombie Vampire (Mill before searching Hecahands):</span>
+            Xyz Summon <strong>The Zombie Vampire</strong> using Sengenjin Wakes from a Millennium and Snake-Eyes Doomed Dragon, then detach 1 material to mill the top 4 cards of both Decks. Special Summon an opponent's milled monster to your field if available (otherwise take your best milled Hecahands body). Milling first prevents redundant searches, triggers milled Hecahands Ibtel / Hecahands Yadel copies, and loads your opponent's GY for <strong>Hecahands Godos</strong>.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <span class="step-title">Convert Yadel into The Hidden Hecahands:</span>
+            Reveal <strong>Hecahands Yadel</strong> in hand to shuffle it into the Deck and add <strong>The Hidden Hecahands</strong>. Activate The Hidden Hecahands, sending your spent <strong>Wedju Temple</strong> from the Field Zone to the GY as its optional cost. Add <strong>Hecahands Ibtel</strong> to your hand and Set <strong>Ib'al-Hecahands</strong> (monster negate + steal) or <strong>Hecahands Tartaros</strong> directly from your Deck.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <span class="step-title">Contact-summon Hecahands Jauzah:</span>
+            Reveal Hecahands Ibtel in hand to shuffle it back and Special Summon <strong>Hecahands Gaigas</strong> (or <strong>Hecahands Breus</strong>) in Defense Position. Use Gaigas to excavate the top 3 cards of your opponent's Deck (or Breus to peek 1 random card in hand) and steal an additional monster. Tribute <strong>1 opponent-owned monster</strong> (from The Zombie Vampire or Gaigas / Breus) plus <strong>Gaigas / Breus</strong> (an Illusion monster) to Special Summon <strong>Hecahands Jauzah</strong> (Level 8) from the Extra Deck.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <span class="step-title">Search Godos and self-trigger it with The Hidden Hecahands:</span>
+            Activate Hecahands Jauzah to add <strong>Hecahands Godos</strong> (or Hecahands Tartaros if you already milled/drew Godos) from your Deck or GY. Banish <strong>The Hidden Hecahands</strong> from your GY so your opponent draws 1 card and discards 1. Because that draw occurs outside the Draw Phase, Special Summon <strong>Hecahands Godos</strong> directly from your hand.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <span class="step-title">Convert leftover bodies into Link disruption:</span>
+            Link off Golem that Guards the Millennium Treasures and The Zombie Vampire into <strong>I:P Masquerena</strong> (setting up S:P Little Knight on the opponent's turn) or <strong>Silhouette Rabbit</strong> (to Set Angel Statue - Azurune while keeping an extra Illusion body on board).
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Whiff Backup:</strong> If both The Zombie Vampire and Hecahands Gaigas miss an opponent's monster, keep Gaigas on board, banish The Hidden Hecahands to drop Hecahands Godos (or search Hecahands Mankibuel instead of Hecahands Ibtel if you milled a Hecahands body to fuse Hecahands Jauzah directly), and pass on Illusion bodies + Ib'al-Hecahands + I:P Masquerena.
+      </div>
+    </section>
+
+    <!-- SLIDE 7: LINE 2 STRICT 2-CARD LINE -->
+    <section class="slide" data-title="Combo Line 2: Sengenjin + Hecahands Ibtel">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Turn 1 Combo Walkthrough</div>
+          <h2 class="slide-title">Line 2: Sengenjin + Hecahands Ibtel (Strict 2-Card Line)</h2>
+        </div>
+        <span class="slide-tag">No Extra Monster Needed</span>
+      </div>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <span class="step-title">Summon Sengenjin and Golem, holding Wedju Temple:</span>
+            Run Sengenjin Wakes from a Millennium (Level 8) into Golem that Guards the Millennium Treasures (Level 6) to search <strong>Wedju Temple</strong>. Do not use Wedju Temple's placement effect—you will use the Field Spell itself as cost for The Hidden Hecahands.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <span class="step-title">Summon Gaigas off Ibtel to steal a monster:</span>
+            Reveal <strong>Hecahands Ibtel</strong> in hand, shuffle it into the Deck, and Special Summon <strong>Hecahands Gaigas</strong> from Deck in Defense Position. Activate Gaigas to excavate the top 3 cards of your opponent's Deck and Special Summon 1 excavated monster to your field.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <span class="step-title">Contact-summon Jauzah and search The Hidden Hecahands:</span>
+            Tribute the stolen monster and Hecahands Gaigas to contact-summon <strong>Hecahands Jauzah</strong> (Level 8), then activate Jauzah to add <strong>The Hidden Hecahands</strong> from your Deck.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <span class="step-title">Fuel The Hidden Hecahands with Wedju Temple:</span>
+            Place <strong>Wedju Temple</strong> into the Field Zone, then activate <strong>The Hidden Hecahands</strong>, sending Wedju Temple to the GY. Add <strong>Hecahands Godos</strong> (or Hecahands Mankibuel) to your hand and Set <strong>Ib'al-Hecahands</strong> or <strong>Hecahands Tartaros</strong> from your Deck.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <span class="step-title">Make The Zombie Vampire with Sengenjin and Jauzah:</span>
+            Overlay Sengenjin Wakes from a Millennium (Level 8) and Hecahands Jauzah (Level 8) into <strong>The Zombie Vampire</strong>, detaching <strong>Hecahands Jauzah</strong> to mill 4 cards from both Decks. Detaching Jauzah puts an Illusion Fusion directly into your GY—any milled Hecahands Ibtel immediately revives Jauzah, and any Hecahands Mankibuel in GY recurs to your hand.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <span class="step-title">Deploy Godos and close with a Link-2:</span>
+            Banish The Hidden Hecahands from your GY (opponent draws 1, discards 1) to Special Summon <strong>Hecahands Godos</strong> from hand, turning on your Set Counter Trap. Link Golem that Guards the Millennium Treasures and The Zombie Vampire into I:P Masquerena or Silhouette Rabbit.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: XENO PIVOT & HANDTRAP CHECKPOINTS -->
+    <section class="slide" data-title="Xeno Double-Rip & Handtrap Checkpoints">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Ceiling &amp; Resilience</div>
+          <h2 class="slide-title">Turn 1 Hecahands Xeno &amp; Handtrap Checkpoints</h2>
+        </div>
+        <span class="slide-tag">Master Duel Bo1</span>
+      </div>
+      <div class="panel">
+        <h3>Pivoting into Turn 1 Hecahands Xeno (Double Extra-Deck Rip)</h3>
+        <ul class="bullet-list">
+          <li>
+            <strong>Fastest path via Hecahands Tartaros:</strong> Hecahands Tartaros treats any face-up opponent-owned monster you control as a "Hecahands" monster when banishing materials from field/GY. If The Zombie Vampire or Hecahands Gaigas leaves you with an extra stolen monster on board alongside 2 Hecahands names in field/GY (e.g., Hecahands Jauzah detached from The Zombie Vampire plus Gaigas in GY), activate Tartaros immediately to drop Hecahands Xeno on Turn 1.
+          </li>
+          <li>
+            <strong>Grind-friendly path via Hecahands Mankibuel:</strong> If you hold or search <strong>Hecahands Mankibuel</strong>, reveal it in hand to Fusion Summon Hecahands Jauzah using monsters from hand/field (sending them to GY instead of banishing them). When you overlay Jauzah into The Zombie Vampire and detach Jauzah, Mankibuel adds itself back from GY to hand, letting you keep Hecahands Tartaros Set to summon Hecahands Xeno reactively on the opponent's turn.
+          </li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Endboard &amp; Handtrap Checkpoints</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">Handtrap</th>
+              <th style="width: 34%;">Impact on the Line</th>
+              <th style="width: 44%;">Optimal Pivot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Ash Blossom &amp; Joyous Spring</strong></td>
+              <td>Negating Sengenjin Wakes from a Millennium or Golem that Guards the Millennium Treasures stops the search and summon, leaving it face-up in the S/T Zone.</td>
+              <td>Use that stranded S/T-Zone Millennium monster as free send fodder for <strong>The Hidden Hecahands</strong> (or pair it with Wedju Temple for Snake-Eyes Doomed Dragon) and play pure Hecahands.</td>
+            </tr>
+            <tr>
+              <td><strong>Nibiru, the Primal Being</strong></td>
+              <td>Summon #5 in Line 1 lands right as The Zombie Vampire Special Summons a milled monster.</td>
+              <td>If you suspect Nibiru, resolve Hecahands Yadel into <strong>The Hidden Hecahands</strong> (setting <strong>Ib'al-Hecahands</strong>) and put a Hecahands body on board <em>before</em> making The Zombie Vampire—Ib'al-Hecahands negates Nibiru and steals it onto your field.</td>
+            </tr>
+            <tr>
+              <td><strong>Maxx "C" / Mulcharmy Fuwalos</strong></td>
+              <td>Chasing Snake-Eyes Doomed Dragon and The Zombie Vampire feeds 4+ draws.</td>
+              <td>Stop Millennium plays on the first Special Summon, send your S/T-Zone Millennium card for The Hidden Hecahands (adding Hecahands Godos + setting Ib'al-Hecahands), and let their Maxx "C" draw—or The Hidden Hecahands's GY banish—trigger Godos in 1 summon.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: MAIN DECK PART 1 (ENGINES) -->
+    <section class="slide" data-title="Main Deck (1/2): Hecahands & Millennium Engines">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">60-Card Decklist · 35 Monsters / 18 Spells / 7 Traps</div>
+          <h2 class="slide-title">Main Deck Part 1: Core Engines (29 Cards)</h2>
+        </div>
+        <span class="slide-tag">Banlist-Compliant</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Hecahands Engine (19)</h3>
+          <table>
+            <thead>
+              <tr><th>Qty</th><th>Card Name</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Hecahands Ibtel</strong></td><td>Core starter; summons from Deck and revives a Hecahands when milled/sent to GY</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Hecahands Yadel</strong></td><td>Core starter; searches Spell/Traps and Sets one from GY when milled/sent</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Hecahands Mankibuel</strong></td><td>Non-banishing Fusion extender; recurs from GY when an Illusion Fusion hits GY</td></tr>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Hecahands Godos</strong></td><td>Primary Turn 1 disruption (Quick-Effect opponent GY steal)</td></tr>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Hecahands Gaigas</strong></td><td>Main Hecahands Ibtel target; excavates opponent's top 3 for Hecahands Jauzah material</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Hecahands Breus</strong></td><td>Hand-knowledge and hand-rip steal; kept at 1 to prevent Level 7 bricking</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>The Hidden Hecahands</strong></td><td>Searches monster + Sets S/T by sending spent Millennium cards; GY banish triggers Level 7s</td></tr>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Hecahands Tartaros</strong></td><td>Quick-Play Fusion (treats stolen monsters as Hecahands) and Spell/Trap bounce</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Ib'al-Hecahands</strong></td><td>Monster negate + steal Counter Trap; recyclable via Hecahands Yadel</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Yad'al-Hecahands</strong></td><td>Spell/Trap negate + steal Counter Trap; recyclable via Hecahands Yadel</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Millennium Engine (10)</h3>
+          <table>
+            <thead>
+              <tr><th>Qty</th><th>Card Name</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Sengenjin Wakes from a Millennium</strong></td><td>Free Level 8 starter; fetches Golem that Guards the Millennium Treasures or Shield</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Golem that Guards the Millennium Treasures</strong></td><td>Free Level 6 body (Evolzar Lars material); fetches Wedju Temple</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Shield of the Millennium Dynasty</strong></td><td>Extra Deck target for Wedju Temple to summon Snake-Eyes Doomed Dragon</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Wedju Temple</strong></td><td>Generates Snake-Eyes Doomed Dragon or acts as free send fodder for The Hidden Hecahands</td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top: 14px;">
+            <strong>Banlist Notes:</strong> Respects Master Duel restrictions—Called by the Grave and Apollousa, Bow of the Goddess Forbidden; Maxx "C", That Grass Looks Greener, and Crossout Designator at 1; Super Polymerization at 2.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: MAIN DECK PART 2 (SYNERGY & NON-ENGINE) -->
+    <section class="slide" data-title="Main Deck (2/2): Synergy & Non-Engine">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">60-Card Decklist · Glue &amp; Disruption</div>
+          <h2 class="slide-title">Main Deck Part 2: Synergy &amp; Non-Engine (31 Cards)</h2>
+        </div>
+        <span class="slide-tag">60 / 60 Total</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Illusion &amp; 60-Card Synergy Package (13)</h3>
+          <table>
+            <thead>
+              <tr><th>Qty</th><th>Card Name</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Nightmare Apprentice</strong></td><td>Free Level 6 Illusion; discards Hecahands Ibtel / Hecahands Yadel / Master Tao for GY triggers and searches any Hecahands</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Master Tao the Chanter</strong></td><td>High-value mill/discard payoff; revives any Illusion monster from GY</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>That Grass Looks Greener</strong></td><td><em>(Limited)</em> 60-card win condition; floods GY with Ibtel, Yadel, Master Tao, and Tartaros fodder</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Triple Tactics Thrust</strong></td><td>Fetches That Grass Looks Greener, The Hidden Hecahands, Triple Tactics Talent, or Sets Destructive Daruma Karma Cannon / Infinite Impermanence</td></tr>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Triple Tactics Talent</strong></td><td>Punishes handtraps; Change of Heart effect instantly feeds Hecahands Jauzah Contact Fusion</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Foolish Burial</strong></td><td><em>(Limited)</em> On-demand GY trigger for Hecahands Ibtel, Hecahands Yadel, or Master Tao the Chanter</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Angel Statue - Azurune</strong></td><td>Settable off Silhouette Rabbit for a summon negate</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Destructive Daruma Karma Cannon</strong></td><td>Searchable Triple Tactics Thrust blowout going first or second</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Handtraps &amp; Board Breakers (18)</h3>
+          <table>
+            <thead>
+              <tr><th>Qty</th><th>Card Name</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Maxx "C"</strong></td><td><em>(Limited)</em> Draw pressure; forces stops or feeds Hecahands Godos / Gaigas / Breus</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Mulcharmy Fuwalos</strong></td><td>Primary going-second draw engine</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Ash Blossom &amp; Joyous Spring</strong></td><td>Stops Maxx "C", Mulcharmy Fuwalos, and opposing starters</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Effect Veiler</strong></td><td>Non-once-per-turn monster negation; extra monster fodder for Wedju Temple</td></tr>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Nibiru, the Primal Being</strong></td><td>Punishes combo piles; creates an opponent-owned monster for Hecahands Jauzah</td></tr>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Super Polymerization</strong></td><td><em>(Semi-Limited)</em> Unrespondable board breaker; discards Ibtel / Yadel for advantage</td></tr>
+              <tr><td><span class="qty-badge">3</span></td><td><strong>Infinite Impermanence</strong></td><td>Clean Bo1 negation going first or second</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Crossout Designator</strong></td><td><em>(Limited)</em> Replaces banned Called by the Grave to protect Sengenjin / Grass</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: EXTRA DECK & FLEX SWAPS -->
+    <section class="slide" data-title="Extra Deck (15 Cards) & Flex Swaps">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">8 Fusion / 3 Xyz / 4 Link</div>
+          <h2 class="slide-title">Extra Deck (15 Cards) &amp; Flex Swaps</h2>
+        </div>
+        <span class="slide-tag">Extra Deck &amp; Variants</span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Fusion &amp; Xyz Lineup (11)</h3>
+          <table>
+            <thead>
+              <tr><th>Qty</th><th>Card Name</th><th>Type</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Hecahands Jauzah</strong></td><td>Fusion Lv 8</td><td>Core searcher &amp; Lv 8 Xyz extender; 2nd copy gives follow-up after detaching the 1st from The Zombie Vampire.</td></tr>
+              <tr><td><span class="qty-badge">2</span></td><td><strong>Hecahands Xeno</strong></td><td>Fusion Lv 9</td><td>Primary boss (double ED rip + board-steal float); 2nd copy protects vs banish &amp; fuels Turn 3 Tartaros.</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Hecahands Dandalos</strong></td><td>Fusion Lv 7</td><td>Going-second OTK closer; steals a monster and lets Fusions + stolen bodies attack directly.</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Snake-Eyes Doomed Dragon</strong></td><td>Fusion Lv 8</td><td>Turn 1 Rank-8 bridge off Wedju Temple; Turn 2 non-destruction spot removal.</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Garura, Wings of Resonant Life</strong></td><td>Fusion Lv 6</td><td>Super Polymerization target; draws 1 card when linked away.</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Mudragon of the Swamp</strong></td><td>Fusion Lv 4</td><td>Super Polymerization target; provides targeting immunity.</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>The Zombie Vampire</strong></td><td>Xyz R8</td><td>Core mill engine; triggers Hecahands Ibtel / Yadel and steals Jauzah material.</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Number 90: Galaxy-Eyes Photon Lord</strong></td><td>Xyz R8</td><td>Anti-Nibiru and monster-negate Rank 8 pivot when your hand already has full Hecahands access.</td></tr>
+              <tr><td><span class="qty-badge">1</span></td><td><strong>Evolzar Lars</strong></td><td>Xyz R6</td><td>Omninegate for face-up cards made with two Lv 6s; detaching Ibtel / Yadel triggers their GY effects.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="panel">
+            <h3>Link Lineup (4)</h3>
+            <table>
+              <thead>
+                <tr><th>Qty</th><th>Card Name</th><th>Type</th><th>Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="qty-badge">1</span></td><td><strong>Silhouette Rabbit</strong></td><td>Link-2</td><td>Sets Angel Statue - Azurune, pops backrow, and counts as an Illusion monster for Hecahands Jauzah.</td></tr>
+                <tr><td><span class="qty-badge">1</span></td><td><strong>I:P Masquerena</strong></td><td>Link-2</td><td>Converts spent Golem + The Zombie Vampire into opponent-turn disruption.</td></tr>
+                <tr><td><span class="qty-badge">1</span></td><td><strong>S:P Little Knight</strong></td><td>Link-2</td><td>Primary I:P Masquerena payoff and double-banish utility.</td></tr>
+                <tr><td><span class="qty-badge">1</span></td><td><strong>A Bao A Qu, the Lightless Shadow</strong></td><td>Link-4</td><td>Discards Ibtel / Yadel / Master Tao to pop a card or revives Jauzah / Xeno / Godos every turn.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h3>Flex Slots &amp; Variant Swaps</h3>
+            <ul class="bullet-list">
+              <li>
+                <strong>Extra Deck flex swaps:</strong> Cut 1 copy of Hecahands Xeno or Number 90: Galaxy-Eyes Photon Lord for <strong>Super Starslayer TY-PHON - Sky Crisis</strong> or <strong>Dharc the Dark Charmer, Gloomy</strong> (steals an opponent's DARK monster from GY to immediately contact-summon Hecahands Jauzah).
+              </li>
+              <li>
+                <strong>Exodia Ankh conversion (Optional):</strong> Cut 2x Effect Veiler, 1x Shield of the Millennium Dynasty, 1x Master Tao the Chanter, 1x Destructive Daruma Karma Cannon, and 2x Super Polymerization (plus Garura / Mudragon) to fit <strong>5x Forbidden One pieces</strong>, <strong>2x Millennium Ankh</strong>, <strong>1x Exxod Fires of Rage</strong>, and <strong>2x The Unstoppable Exodia Incarnate</strong>.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: META CHOKE POINTS & MATCHUPS PART 1 -->
+    <section class="slide" data-title="Meta Choke Points & Matchups (1/2)">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Late November 2026 Format · Pre-Dec 3 Banlist</div>
+          <h2 class="slide-title">Meta Choke Points &amp; Matchups (Part 1)</h2>
+        </div>
+        <span class="slide-tag">Matchup Guide</span>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Meta Deck</th>
+              <th>Primary Handtrap / Negate Targets</th>
+              <th>Best Hecahands / Millennium Tool</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Elfnote</strong></td>
+              <td>Regina summon from Deck, Power Patron, June Pride, Continuous S/T</td>
+              <td>Hecahands Tartaros (S/T bounce) + Yad'al-Hecahands + Destructive Daruma Karma Cannon</td>
+            </tr>
+            <tr>
+              <td><strong>Dracotail</strong></td>
+              <td>Ketu Dracotail (going 2nd), Rahu (going 1st), Arthalion (Infinite Impermanence / Effect Veiler)</td>
+              <td>Hecahands Godos + Hecahands Xeno + Yad'al-Hecahands</td>
+            </tr>
+            <tr>
+              <td><strong>Elfnote Kewl Tune</strong></td>
+              <td>Kewl Tune Track Maker (Imperm / Veiler), Kewl Tune Cue (Ash Blossom), Kewl Tune Remix</td>
+              <td>Hecahands Godos (starves GY Tuners) + Snake-Eyes Doomed Dragon</td>
+            </tr>
+            <tr>
+              <td><strong>Yummy</strong></td>
+              <td>Snatchy (Imperm / Veiler), Cupsy Yummy Way, Nibiru after Lollipo Yummy Way</td>
+              <td>Super Polymerization + Ib'al-Hecahands + Nibiru into Hecahands Jauzah</td>
+            </tr>
+            <tr>
+              <td><strong>Blitzclique</strong></td>
+              <td>Field Spell + initial engine searchers (Whisker / Return Stroke setup)</td>
+              <td>Yad'al-Hecahands + Hecahands Xeno (bait pops) + Hecahands Dandalos</td>
+            </tr>
+            <tr>
+              <td><strong>Mitsurugi</strong></td>
+              <td>Ritual summon from Deck (Ash Blossom), Habakiri negate, GY banish/steal on Ame no Murakumo no Mitsurugi</td>
+              <td>Hecahands Godos (steals Murakumo from GY) + Ib'al-Hecahands</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>1. Elfnote (Pure &amp; Engine Hybrids)</h3>
+          <ul class="bullet-list">
+            <li><strong>Choke points:</strong> Stop Regina's summon from Deck, remove Power Patron before it Synchros, or negate June Pride (trades heavily into Ash Blossom, Effect Veiler, and Infinite Impermanence). Watch Welcome Home protecting the center Main Monster Zone from destruction.</li>
+            <li><strong>Edge:</strong> Bounce their Continuous Spell/Trap with <strong>Hecahands Tartaros</strong> or push their center-zone boss into the S/T Zone with <strong>Snake-Eyes Doomed Dragon</strong>. Going second, clog their center zone with Nibiru, negate their non-targeting Trap via Yad'al-Hecahands, and crack with Destructive Daruma Karma Cannon or Super Polymerization.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>2. Dracotail (Pure &amp; Branded Hybrids)</h3>
+          <ul class="bullet-list">
+            <li><strong>Choke points:</strong> Even post-Dec 3 banlist (Secreterion Dragon banned, Ketu Dracotail limited to 1), it finishes under 5 summons. Hit Arthalion with Imperm / Veiler; save Ash Blossom for Ketu Dracotail going 2nd or Rahu / Branded Fusion going 1st (or Set Traps Turn 2).</li>
+            <li><strong>Edge:</strong> Rip their tight Extra Deck ratios twice with <strong>Hecahands Xeno</strong>, prioritize setting <strong>Yad'al-Hecahands</strong> to steal their Fusion Spell/Trap, and steal Faimena / materials from GY with <strong>Hecahands Godos</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: META MATCHUPS PART 2 & TECH SWAPS -->
+    <section class="slide" data-title="Meta Matchups (2/2) & Ladder Tech Swaps">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Matchup Mastery &amp; Side/Flex Tuning</div>
+          <h2 class="slide-title">Meta Matchups (Part 2) &amp; Tech Swaps</h2>
+        </div>
+        <span class="slide-tag">Final Adjustments</span>
+      </div>
+      <div class="grid-3">
+        <div class="panel">
+          <h3>3. Kewl Tune</h3>
+          <ul class="bullet-list">
+            <li><strong>Choke points:</strong> Hit <strong>Kewl Tune Track Maker</strong> (Lv 4 Synchro) with Infinite Impermanence or Effect Veiler to stop its search and bridge into Zalen the Shackled Dragon. Ash Kewl Tune Cue or Quick-Play extensions.</li>
+            <li><strong>Edge:</strong> Starve their GY Tuners with <strong>Hecahands Godos</strong> during their Main Phase (shutting off Kewl Tune RS / Remix while feeding Hecahands Jauzah). Running 2x Jauzah and 2x Hecahands Xeno protects against their Extra Deck rips.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>4. Yummy (&amp; Mitsurugi)</h3>
+          <ul class="bullet-list">
+            <li><strong>Choke points:</strong> Imperm / Veiler <strong>Snatchy</strong> to deny Mignon from Deck, or negate Cupsy Yummy Way. Drop <strong>Nibiru</strong> right after Lollipo Yummy Way resolves.</li>
+            <li><strong>Edge:</strong> Turn Nibiru Tokens/boards into instant <strong>Hecahands Jauzah</strong> access. Against Mitsurugi hybrids, Ash their Ritual summon from Deck and hold <strong>Hecahands Godos</strong> to steal Ame no Murakumo no Mitsurugi out of GY.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>5. Blitzclique &amp; Control</h3>
+          <ul class="bullet-list">
+            <li><strong>Choke points:</strong> Contest their Field Spell and opening searchers; play around heavy going-second breakers (Super Polymerization, Harmonia) and non-HOPT Whisker / Return Stroke backrow.</li>
+            <li><strong>Edge:</strong> Bait destruction onto <strong>Hecahands Xeno</strong> instead of wasting Counter Traps to save it. Preserve LP and close games directly over defensive setups with <strong>Hecahands Dandalos</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Meta-Specific Tech Swaps for Your 60-Card List (Elfnote / Kewl Tune Pockets)</h3>
+        <ul class="bullet-list">
+          <li>
+            <strong>Swap 2x Effect Veiler &rarr; 2x Ghost Ogre &amp; Snow Rabbit:</strong> Ghost Ogre is one of the highest-impact handtraps against both <strong>Elfnote</strong> (pops their Continuous Spell/Trap and stops small Power Patron from Synchro Summoning) and <strong>Kewl Tune</strong> (punishes Kewl Tune Track Maker / JJ 'Kewl Tune' / Field Spell setups).
+          </li>
+          <li>
+            <strong>Consider 1x D.D. Crow or Ghost Belle &amp; Haunted Mansion in a flex slot:</strong> Punishes Ame no Murakumo no Mitsurugi in Mitsurugi, Quartet in Elfnote, and Kewl Tune Remix in Kewl Tune.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Card Artwork Inspector -->
+  <div class="card-tooltip no-card-replace" id="cardTooltip">
+    <img id="tooltipImg" src="" alt="" />
+    <div class="card-tooltip-info">
+      <div class="card-tooltip-name" id="tooltipName"></div>
+      <div class="card-tooltip-meta" id="tooltipMeta"></div>
+      <div class="card-tooltip-desc" id="tooltipDesc"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="footerbar no-card-replace">
+    <div class="slide-counter" id="slideCounter">Slide 1 / 13</div>
+    <div style="font-size: 0.78rem; color: var(--text-muted);">
+      Use <strong>&larr; / &rarr;</strong> arrow keys to navigate &middot; Hover any inline artwork to inspect full card
+    </div>
+    <div class="nav-group">
+      <button class="btn" id="prevBtn">&larr; Previous</button>
+      <button class="btn" id="nextBtn">Next &rarr;</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // 1. Canonical Card Dictionary & Alias Map (longest keys match first)
+      const CARD_ALIASES = {
+        // Hecahands
+        "Hecahands Ibtel": { canonical: "Hecahands Ibtel", frame: "monster" },
+        "Ibtel": { canonical: "Hecahands Ibtel", frame: "monster" },
+        "Hecahands Yadel": { canonical: "Hecahands Yadel", frame: "monster" },
+        "Yadel": { canonical: "Hecahands Yadel", frame: "monster" },
+        "Hecahands Mankibuel": { canonical: "Hecahands Mankibuel", frame: "monster" },
+        "Mankibuel": { canonical: "Hecahands Mankibuel", frame: "monster" },
+        "Hecahands Godos": { canonical: "Hecahands Godos", frame: "monster" },
+        "Godos": { canonical: "Hecahands Godos", frame: "monster" },
+        "Hecahands Gaigas": { canonical: "Hecahands Gaigas", frame: "monster" },
+        "Gaigas": { canonical: "Hecahands Gaigas", frame: "monster" },
+        "Hecahands Breus": { canonical: "Hecahands Breus", frame: "monster" },
+        "Breus": { canonical: "Hecahands Breus", frame: "monster" },
+        "Hecahands Jauzah": { canonical: "Hecahands Jauzah", frame: "fusion" },
+        "Jauzah": { canonical: "Hecahands Jauzah", frame: "fusion" },
+        "Hecahands Xeno": { canonical: "Hecahands Xeno", frame: "fusion" },
+        "Xeno": { canonical: "Hecahands Xeno", frame: "fusion" },
+        "Hecahands Dandalos": { canonical: "Hecahands Dandalos", frame: "fusion" },
+        "Dandalos": { canonical: "Hecahands Dandalos", frame: "fusion" },
+        "The Hidden Hecahands": { canonical: "The Hidden Hecahands", frame: "spell" },
+        "Hecahands Tartaros": { canonical: "Hecahands Tartaros", frame: "spell" },
+        "Tartaros": { canonical: "Hecahands Tartaros", frame: "spell" },
+        "Ib'al-Hecahands": { canonical: "Ib'al-Hecahands", frame: "trap" },
+        "Yad'al-Hecahands": { canonical: "Yad'al-Hecahands", frame: "trap" },
+
+        // Millennium & Exodia
+        "Sengenjin Wakes from a Millennium": { canonical: "Sengenjin Wakes from a Millennium", frame: "monster" },
+        "Sengenjin": { canonical: "Sengenjin Wakes from a Millennium", frame: "monster" },
+        "Golem that Guards the Millennium Treasures": { canonical: "Golem that Guards the Millennium Treasures", frame: "monster" },
+        "Golem": { canonical: "Golem that Guards the Millennium Treasures", frame: "monster" },
+        "Shield of the Millennium Dynasty": { canonical: "Shield of the Millennium Dynasty", frame: "monster" },
+        "Shield": { canonical: "Shield of the Millennium Dynasty", frame: "monster" },
+        "Wedju Temple": { canonical: "Wedju Temple", frame: "spell" },
+        "Millennium Ankh": { canonical: "Millennium Ankh", frame: "spell" },
+        "The Unstoppable Exodia Incarnate": { canonical: "The Unstoppable Exodia Incarnate", frame: "fusion" },
+        "Exxod Fires of Rage": { canonical: "Exxod Fires of Rage", frame: "trap" },
+
+        // Illusion & 60-Card Synergy
+        "Nightmare Apprentice": { canonical: "Nightmare Apprentice", frame: "monster" },
+        "Master Tao the Chanter": { canonical: "Master Tao the Chanter", frame: "monster" },
+        "Master Tao": { canonical: "Master Tao the Chanter", frame: "monster" },
+        "That Grass Looks Greener": { canonical: "That Grass Looks Greener", frame: "spell" },
+        "Grass": { canonical: "That Grass Looks Greener", frame: "spell" },
+        "Triple Tactics Thrust": { canonical: "Triple Tactics Thrust", frame: "spell" },
+        "Triple Tactics Talent": { canonical: "Triple Tactics Talent", frame: "spell" },
+        "Change of Heart": { canonical: "Change of Heart", frame: "spell" },
+        "Foolish Burial": { canonical: "Foolish Burial", frame: "spell" },
+        "Angel Statue - Azurune": { canonical: "Angel Statue - Azurune", frame: "trap" },
+        "Destructive Daruma Karma Cannon": { canonical: "Destructive Daruma Karma Cannon", frame: "trap" },
+
+        // Handtraps & Board Breakers
+        'Maxx "C"': { canonical: 'Maxx "C"', frame: "monster" },
+        "Mulcharmy Fuwalos": { canonical: "Mulcharmy Fuwalos", frame: "monster" },
+        "Ash Blossom & Joyous Spring": { canonical: "Ash Blossom & Joyous Spring", frame: "monster" },
+        "Ash Blossom": { canonical: "Ash Blossom & Joyous Spring", frame: "monster" },
+        "Effect Veiler": { canonical: "Effect Veiler", frame: "monster" },
+        "Veiler": { canonical: "Effect Veiler", frame: "monster" },
+        "Nibiru, the Primal Being": { canonical: "Nibiru, the Primal Being", frame: "monster" },
+        "Nibiru": { canonical: "Nibiru, the Primal Being", frame: "monster" },
+        "Super Polymerization": { canonical: "Super Polymerization", frame: "spell" },
+        "Infinite Impermanence": { canonical: "Infinite Impermanence", frame: "trap" },
+        "Imperm": { canonical: "Infinite Impermanence", frame: "trap" },
+        "Crossout Designator": { canonical: "Crossout Designator", frame: "spell" },
+        "Called by the Grave": { canonical: "Called by the Grave", frame: "spell" },
+        "Ghost Ogre & Snow Rabbit": { canonical: "Ghost Ogre & Snow Rabbit", frame: "monster" },
+        "Ghost Ogre": { canonical: "Ghost Ogre & Snow Rabbit", frame: "monster" },
+        "Ghost Belle & Haunted Mansion": { canonical: "Ghost Belle & Haunted Mansion", frame: "monster" },
+        "D.D. Crow": { canonical: "D.D. Crow", frame: "monster" },
+
+        // Extra Deck
+        "Snake-Eyes Doomed Dragon": { canonical: "Snake-Eyes Doomed Dragon", frame: "fusion" },
+        "Garura, Wings of Resonant Life": { canonical: "Garura, Wings of Resonant Life", frame: "fusion" },
+        "Garura": { canonical: "Garura, Wings of Resonant Life", frame: "fusion" },
+        "Mudragon of the Swamp": { canonical: "Mudragon of the Swamp", frame: "fusion" },
+        "Mudragon": { canonical: "Mudragon of the Swamp", frame: "fusion" },
+        "The Zombie Vampire": { canonical: "The Zombie Vampire", frame: "xyz" },
+        "Number 90: Galaxy-Eyes Photon Lord": { canonical: "Number 90: Galaxy-Eyes Photon Lord", frame: "xyz" },
+        "Evolzar Lars": { canonical: "Evolzar Lars", frame: "xyz" },
+        "Silhouette Rabbit": { canonical: "Silhouette Rabbit", frame: "link" },
+        "I:P Masquerena": { canonical: "I:P Masquerena", frame: "link" },
+        "S:P Little Knight": { canonical: "S:P Little Knight", frame: "link" },
+        "A Bao A Qu, the Lightless Shadow": { canonical: "A Bao A Qu, the Lightless Shadow", frame: "link" },
+        "Apollousa, Bow of the Goddess": { canonical: "Apollousa, Bow of the Goddess", frame: "link" },
+        "Super Starslayer TY-PHON - Sky Crisis": { canonical: "Super Starslayer TY-PHON - Sky Crisis", frame: "xyz" },
+        "Dharc the Dark Charmer, Gloomy": { canonical: "Dharc the Dark Charmer, Gloomy", frame: "link" },
+
+        // Meta Archetypes mentioned in Matchups
+        "Kewl Tune Track Maker": { canonical: "Kewl Tune Track Maker", frame: "monster" },
+        "Kewl Tune Cue": { canonical: "Kewl Tune Cue", frame: "monster" },
+        "Kewl Tune Remix": { canonical: "Kewl Tune Remix", frame: "spell" },
+        "Kewl Tune RS": { canonical: "Kewl Tune RS", frame: "monster" },
+        "JJ 'Kewl Tune'": { canonical: "JJ 'Kewl Tune'", frame: "monster" },
+        "Zalen the Shackled Dragon": { canonical: "Zalen the Shackled Dragon", frame: "monster" },
+        "Ame no Murakumo no Mitsurugi": { canonical: "Ame no Murakumo no Mitsurugi", frame: "monster" },
+        "Ketu Dracotail": { canonical: "Ketu Dracotail", frame: "spell" },
+        "Secreterion Dragon": { canonical: "Secreterion Dragon", frame: "fusion" },
+        "Branded Fusion": { canonical: "Branded Fusion", frame: "spell" }
+      };
+
+      const FRAME_COLORS = {
+        fusion: ["#7e22ce", "#c084fc"],
+        xyz: ["#1e293b", "#eab308"],
+        link: ["#1d4ed8", "#60a5fa"],
+        spell: ["#0f766e", "#2dd4bf"],
+        trap: ["#be185d", "#f472b6"],
+        monster: ["#c2410c", "#fb923c"]
+      };
+
+      function makeFallbackSvg(name, frame = "monster") {
+        const [bg, fg] = FRAME_COLORS[frame] || FRAME_COLORS.monster;
+        const initials = name
+          .replace(/[^A-Za-z0-9 ]/g, "")
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(w => w[0].toUpperCase())
+          .join("");
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="80" height="80" rx="10" fill="url(#g)"/>
+          <rect x="4" y="4" width="72" height="72" rx="8" fill="none" stroke="${fg}" stroke-width="3"/>
+          <text x="40" y="47" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-weight="800" font-size="24">${initials}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      // 2. Replace Card Names in DOM Text Nodes with Inline Artwork Pills
+      const sortedAliases = Object.keys(CARD_ALIASES).sort((a, b) => b.length - a.length);
+      const escapedAliases = sortedAliases.map(a => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const cardRegex = new RegExp(`(?<![A-Za-z0-9'-])(${escapedAliases.join("|")})(?![A-Za-z0-9'-])`, "g");
+
+      const usedCanonicals = new Set();
+
+      function replaceTextNodes(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (parent.closest(".no-card-replace, .card-inline, script, style")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+
+        const textNodes = [];
+        let current;
+        while ((current = walker.nextNode())) textNodes.push(current);
+
+        textNodes.forEach(textNode => {
+          const rawText = textNode.nodeValue.replace(/[’]/g, "'").replace(/[“”]/g, '"');
+          cardRegex.lastIndex = 0;
+          if (!cardRegex.test(rawText)) return;
+
+          cardRegex.lastIndex = 0;
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          let match;
+
+          while ((match = cardRegex.exec(rawText)) !== null) {
+            const matchedText = match[0];
+            const entry = CARD_ALIASES[matchedText];
+            if (!entry) continue;
+
+            if (match.index > lastIdx) {
+              frag.appendChild(document.createTextNode(rawText.slice(lastIdx, match.index)));
+            }
+
+            usedCanonicals.add(entry.canonical);
+
+            const pill = document.createElement("span");
+            pill.className = "card-inline";
+            pill.dataset.card = entry.canonical;
+            pill.dataset.frame = entry.frame;
+            pill.title = entry.canonical;
+
+            const img = document.createElement("img");
+            img.alt = entry.canonical;
+            img.src = makeFallbackSvg(entry.canonical, entry.frame);
+            img.loading = "lazy";
+
+            const label = document.createElement("span");
+            label.className = "card-label";
+            label.textContent = matchedText;
+
+            pill.appendChild(img);
+            pill.appendChild(label);
+            frag.appendChild(pill);
+
+            lastIdx = match.index + matchedText.length;
+          }
+
+          if (lastIdx < rawText.length) {
+            frag.appendChild(document.createTextNode(rawText.slice(lastIdx)));
+          }
+
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+      }
+
+      replaceTextNodes(document.getElementById("stage"));
+
+      // 3. Batch-Fetch Real Card Artworks from YGOProDeck API with LocalStorage Cache
+      const CACHE_KEY = "ygo_millennium_hecahands_art_v1";
+      let cardDataCache = {};
+      try {
+        cardDataCache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+      } catch (_) {
+        cardDataCache = {};
+      }
+
+      function applyCardArtworks() {
+        document.querySelectorAll(".card-inline").forEach(pill => {
+          const canonical = pill.dataset.card;
+          const data = cardDataCache[canonical];
+          if (!data) return;
+
+          if (data.frame) pill.dataset.frame = data.frame;
+          const img = pill.querySelector("img");
+          if (img && data.artUrl) {
+            img.onerror = () => {
+              if (data.smallUrl && img.src !== data.smallUrl) {
+                img.src = data.smallUrl;
+              } else {
+                img.src = makeFallbackSvg(canonical, pill.dataset.frame);
+              }
+            };
+            img.src = data.artUrl;
+          }
+        });
+      }
+
+      function detectFrame(typeStr = "") {
+        const t = typeStr.toLowerCase();
+        if (t.includes("fusion")) return "fusion";
+        if (t.includes("xyz")) return "xyz";
+        if (t.includes("link")) return "link";
+        if (t.includes("spell")) return "spell";
+        if (t.includes("trap")) return "trap";
+        return "monster";
+      }
+
+      async function fetchMissingArtworks() {
+        const statusEl = document.getElementById("artStatus");
+        const missing = Array.from(usedCanonicals).filter(name => !cardDataCache[name]);
+
+        applyCardArtworks();
+
+        if (missing.length === 0) {
+          statusEl.textContent = `✓ ${usedCanonicals.size} Card Artworks Loaded`;
+          return;
+        }
+
+        statusEl.textContent = `Fetching ${missing.length} artworks…`;
+        const chunkSize = 15;
+        let loadedCount = usedCanonicals.size - missing.length;
+
+        for (let i = 0; i < missing.length; i += chunkSize) {
+          const chunk = missing.slice(i, i + chunkSize);
+          try {
+            const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(chunk.join("|"))}`;
+            const res = await fetch(url);
+            if (res.ok) {
+              const json = await res.json();
+              (json.data || []).forEach(card => {
+                const imgObj = (card.card_images && card.card_images[0]) || {};
+                cardDataCache[card.name] = {
+                  name: card.name,
+                  type: card.type,
+                  race: card.race,
+                  attribute: card.attribute || "",
+                  level: card.level || card.linkval || "",
+                  atk: card.atk,
+                  def: card.def,
+                  desc: card.desc,
+                  frame: detectFrame(card.type),
+                  artUrl: imgObj.image_url_cropped || imgObj.image_url_small || imgObj.image_url,
+                  smallUrl: imgObj.image_url_small || imgObj.image_url,
+                  fullUrl: imgObj.image_url || imgObj.image_url_small
+                };
+                loadedCount++;
+              });
+            } else {
+              // Individual fallback if any single card name in batch isn't in DB yet
+              for (const singleName of chunk) {
+                try {
+                  const r2 = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(singleName)}`);
+                  if (r2.ok) {
+                    const j2 = await r2.json();
+                    const card = (j2.data || [])[0];
+                    if (card) {
+                      const imgObj = (card.card_images && card.card_images[0]) || {};
+                      cardDataCache[singleName] = {
+                        name: card.name,
+                        type: card.type,
+                        race: card.race,
+                        attribute: card.attribute || "",
+                        level: card.level || card.linkval || "",
+                        atk: card.atk,
+                        def: card.def,
+                        desc: card.desc,
+                        frame: detectFrame(card.type),
+                        artUrl: imgObj.image_url_cropped || imgObj.image_url_small,
+                        smallUrl: imgObj.image_url_small,
+                        fullUrl: imgObj.image_url || imgObj.image_url_small
+                      };
+                      loadedCount++;
+                    }
+                  }
+                } catch (_) {}
+              }
+            }
+          } catch (_) {}
+
+          applyCardArtworks();
+          statusEl.textContent = `Artworks: ${loadedCount} / ${usedCanonicals.size}`;
+        }
+
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cardDataCache));
+        } catch (_) {}
+
+        statusEl.textContent = `✓ ${loadedCount} Card Artworks Active`;
+      }
+
+      fetchMissingArtworks();
+
+      // 4. Hover Card Inspector Tooltip
+      const tooltip = document.getElementById("cardTooltip");
+      const tooltipImg = document.getElementById("tooltipImg");
+      const tooltipName = document.getElementById("tooltipName");
+      const tooltipMeta = document.getElementById("tooltipMeta");
+      const tooltipDesc = document.getElementById("tooltipDesc");
+
+      document.addEventListener("mouseover", e => {
+        const pill = e.target.closest(".card-inline");
+        if (!pill) return;
+
+        const canonical = pill.dataset.card;
+        const data = cardDataCache[canonical];
+        tooltipName.textContent = canonical;
+
+        if (data) {
+          tooltipImg.src = data.fullUrl || data.artUrl || makeFallbackSvg(canonical, pill.dataset.frame);
+          const stats = data.atk !== undefined ? ` · ATK ${data.atk}${data.def !== undefined ? " / DEF " + data.def : ""}` : "";
+          const lvl = data.level ? ` · Lv/Rk/Lk ${data.level}` : "";
+          tooltipMeta.textContent = `${data.type}${data.attribute ? " · " + data.attribute : ""}${lvl}${stats}`;
+          tooltipDesc.textContent = data.desc || "";
+        } else {
+          tooltipImg.src = makeFallbackSvg(canonical, pill.dataset.frame);
+          tooltipMeta.textContent = pill.dataset.frame.toUpperCase();
+          tooltipDesc.textContent = "Card artwork placeholder (offline or unreleased in public API).";
+        }
+
+        tooltip.classList.add("visible");
+      });
+
+      document.addEventListener("mousemove", e => {
+        if (!tooltip.classList.contains("visible")) return;
+        const pad = 16;
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        if (x + 330 > window.innerWidth) x = e.clientX - 336;
+        if (y + 170 > window.innerHeight) y = e.clientY - 176;
+        tooltip.style.left = Math.max(8, x) + "px";
+        tooltip.style.top = Math.max(8, y) + "px";
+      });
+
+      document.addEventListener("mouseout", e => {
+        if (e.target.closest(".card-inline")) {
+          tooltip.classList.remove("visible");
+        }
+      });
+
+      // 5. Presentation Navigation & Toolbar Controls
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counterEl = document.getElementById("slideCounter");
+      const progressFill = document.getElementById("progressFill");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      let currentSlide = 0;
+
+      function renderOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((s, idx) => {
+          const card = document.createElement("div");
+          card.className = "overview-card" + (idx === currentSlide ? " current" : "");
+          card.innerHTML = `<div class="num">Slide ${idx + 1}</div><div class="title">${s.dataset.title || "Slide " + (idx + 1)}</div>`;
+          card.addEventListener("click", () => {
+            goToSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      function goToSlide(index) {
+        currentSlide = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
+        slides[currentSlide].scrollTop = 0;
+        counterEl.textContent = `Slide ${currentSlide + 1} / ${slides.length}`;
+        progressFill.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+        renderOverview();
+      }
+
+      document.getElementById("prevBtn").addEventListener("click", () => goToSlide(currentSlide - 1));
+      document.getElementById("nextBtn").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+      document.getElementById("overviewBtn").addEventListener("click", () => {
+        renderOverview();
+        overviewModal.classList.toggle("open");
+      });
+
+      document.getElementById("fullscreenBtn").addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      const artModeBtn = document.getElementById("toggleArtModeBtn");
+      artModeBtn.addEventListener("click", () => {
+        const isArtOnly = document.body.classList.toggle("art-only-mode");
+        artModeBtn.classList.toggle("active", isArtOnly);
+        artModeBtn.textContent = isArtOnly ? "🖼️ Mode: Pure Artwork" : "🖼️ Mode: Art + Name";
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === "PageDown") {
+          goToSlide(currentSlide + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          goToSlide(currentSlide - 1);
+        } else if (e.key === "Home") {
+          goToSlide(0);
+        } else if (e.key === "End") {
+          goToSlide(slides.length - 1);
+        } else if (e.key === "Escape") {
+          overviewModal.classList.remove("open");
+        }
+      });
+
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
