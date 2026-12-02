@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12-Card HERO Engines in Master Duel — Interactive Slide Deck</title>
+  <style>
+    :root {
+      --bg-base: #0b0e14;
+      --bg-surface: #131823;
+      --bg-card: #1a2130;
+      --bg-elevated: #222b3e;
+      --border: #2c374f;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-gold: #f59e0b;
+      --accent-crimson: #ef4444;
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --card-art-height: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #181e2e 0%, var(--bg-base) 65%);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      height: 54px;
+      background: rgba(19, 24, 35, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 30;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-crimson), var(--accent-violet));
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-group {
+      display: flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .api-status {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+    }
+
+    .status-dot.ready {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 3px;
+      background: var(--bg-base);
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-crimson), var(--accent-violet), var(--accent-cyan));
+      width: 7%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Slide Viewport */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 28px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1280px;
+      height: 100%;
+      max-height: 780px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 28px 36px;
+      flex-direction: column;
+      overflow-y: auto;
+      user-select: text;
+      animation: slideFade 0.22s ease-out;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .slide-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .slide-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .slide-tag {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent-gold);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Slide Body Layouts */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.91rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .panel h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel.accent-crimson { border-left: 3px solid var(--accent-crimson); }
+    .panel.accent-violet { border-left: 3px solid var(--accent-violet); }
+    .panel.accent-cyan { border-left: 3px solid var(--accent-cyan); }
+    .panel.accent-gold { border-left: 3px solid var(--accent-gold); }
+    .panel.accent-emerald { border-left: 3px solid var(--accent-emerald); }
+
+    ul.clean-list, ol.step-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    ul.clean-list li::marker {
+      color: var(--accent-cyan);
+    }
+
+    ol.step-list li::marker {
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .callout {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #fef3c7;
+    }
+
+    .callout.violet {
+      background: rgba(139, 92, 246, 0.1);
+      border-color: rgba(139, 92, 246, 0.35);
+      color: #ede9fe;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: var(--bg-card);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      text-align: left;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(44, 55, 79, 0.6);
+      vertical-align: middle;
+      line-height: 1.45;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .qty-badge {
+      display: inline-block;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--accent-gold);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    /* Inline Card Image Chips */
+    .ygo-inline-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #384666;
+      border-radius: 6px;
+      padding: 1px 6px 1px 2px;
+      margin: 1px 2px;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      line-height: 1.2;
+    }
+
+    .ygo-inline-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25);
+      z-index: 5;
+    }
+
+    .ygo-card-art {
+      height: var(--card-art-height);
+      width: auto;
+      aspect-ratio: 421 / 614;
+      border-radius: 3px;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+
+    .ygo-card-label {
+      font-size: 0.82em;
+      font-weight: 650;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    /* Display Mode Overrides */
+    body.mode-image-only .ygo-inline-card {
+      padding: 1px;
+      background: transparent;
+      border-color: transparent;
+    }
+    body.mode-image-only .ygo-card-art {
+      height: 36px;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+    body.mode-image-only .ygo-card-label {
+      display: none;
+    }
+
+    body.mode-text-only .ygo-card-art {
+      display: none;
+    }
+    body.mode-text-only .ygo-inline-card {
+      padding: 1px 6px;
+    }
+
+    /* Hero Title Slide */
+    .hero-slide {
+      justify-content: center;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(239, 68, 68, 0.15), transparent 45%),
+        var(--bg-surface);
+    }
+
+    .hero-title {
+      font-size: 2.35rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 10px 0 14px;
+      background: linear-gradient(90deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Bottom Navigation */
+    .bottombar {
+      height: 52px;
+      background: rgba(19, 24, 35, 0.95);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 30;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent-violet);
+      border-color: var(--accent-violet);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Slide Directory Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 50;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 360px;
+      max-width: 90vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      height: 100%;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .drawer-item.active, .drawer-item:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-elevated);
+    }
+
+    /* Card Preview Modal / Tooltip */
+    .card-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card-modal.open {
+      display: flex;
+    }
+
+    .card-modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+
+    .card-modal-box img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .slide { padding: 18px 20px; }
+      .card-modal-box { grid-template-columns: 1fr; max-width: 380px; }
+      .card-modal-box img { max-width: 180px; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">Master Duel 2026</span>
+      <span>12-Card HERO &amp; Millennium Engine Deck</span>
+    </div>
+
+    <div class="toolbar-controls">
+      <div class="api-status" title="Card artwork status via YGOPRODeck API">
+        <span class="status-dot" id="apiDot"></span>
+        <span id="apiStatusText">Syncing card art…</span>
+      </div>
+
+      <div class="mode-group" role="group" aria-label="Card display mode">
+        <button class="mode-btn active" data-mode="hybrid" title="Show inline card artwork + name">Art + Name</button>
+        <button class="mode-btn" data-mode="image-only" title="Replace card names with pure inline card artwork">Art Only</button>
+        <button class="mode-btn" data-mode="text-only" title="Show text pills only">Text Only</button>
+      </div>
+
+      <button class="icon-btn" id="tocBtn">☰ Slides</button>
+      <button class="icon-btn" id="fsBtn" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Slide Container -->
+  <main class="stage" id="stage">
+
+    <!-- SLIDE 1: TITLE & CORE THESIS -->
+    <section class="slide hero-slide active" data-title="Overview: 12-Card HERO Engines">
+      <div class="slide-kicker">Yu-Gi-Oh! Master Duel Strategy Presentation</div>
+      <h1 class="hero-title">Compact 12-Card HERO Packages &amp; Millennium Hybrids</h1>
+      <p class="slide-subtitle" style="font-size: 1rem; max-width: 920px; margin-bottom: 20px;">
+        Running a 12-card HERO package in Master Duel gives your deck compact access to one-sided graveyard hate (<code>Masked HERO Dark Law</code>), recurring non-targeting destruction (<code>Destiny HERO - Destroyer Phoenix Enforcer</code>), and free Warrior bodies—without bloating your Main Deck with full-combo bricks. Because a slim engine has minimal recovery, tight sequencing and lock management decide most games.
+      </p>
+
+      <div class="grid-3">
+        <div class="panel accent-crimson">
+          <h3>Core Rule #1: Lock Order</h3>
+          <p>Separate <strong>rest-of-turn locks</strong> (<code>Fusion Destiny</code>, <code>Vision HERO Faris</code>) from <strong>entire-turn locks</strong> (<code>Xtra HERO Cross Crusader</code>, <code>Masked HERO Furnace</code>) before committing Extra Deck plays.</p>
+        </div>
+        <div class="panel accent-violet">
+          <h3>Core Rule #2: BO1 Hand Trap Pivots</h3>
+          <p>Beat <code>Maxx "C"</code> with 1-summon lines (<code>A Hero Lives</code> into <code>Elemental HERO Shadow Mist</code> or hard <code>Fusion Destiny</code>) and cap boards at 4 summons under <code>Nibiru</code>.</p>
+        </div>
+        <div class="panel accent-cyan">
+          <h3>Core Rule #3: Hybrid Bridges</h3>
+          <p>Pair 2026 Masked HERO support (<code>Masked HERO Dusk Crow</code>, <code>Masked HERO Fountain</code>) with <strong>Millennium Exodia</strong> or <strong>Ankh-less Rank 8 Millennium</strong> using <code>Mask Change II</code>.</p>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top: 18px;">
+        <strong>Interactive Tip:</strong> Every card name in this deck is automatically replaced with an inline card image. Hover or click any card to view its full high-resolution artwork, stats, and effect text.
+      </div>
+    </section>
+
+    <!-- SLIDE 2: MANAGING ARCHETYPE & ATTRIBUTE LOCKS -->
+    <section class="slide" data-title="Managing Archetype & Attribute Locks">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Fundamentals · Section 1</div>
+          <h2 class="slide-title">Managing Archetype &amp; Attribute Locks</h2>
+          <p class="slide-subtitle">HERO locks are split between entire-turn locks and rest-of-turn locks. Misordering one activation shuts down your primary engine completely.</p>
+        </div>
+        <span class="slide-tag">Sequencing Priority</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="panel accent-gold">
+            <h3>Save Rest-of-Turn Locks for Last</h3>
+            <p>Both <code>Fusion Destiny</code> (DARK HERO lock) and <code>Vision HERO Faris</code> (HERO Extra Deck lock) only restrict you <em>after</em> they resolve. Complete all non-HERO Extra Deck plays from your main archetype before activating them.</p>
+          </div>
+
+          <div class="panel accent-crimson">
+            <h3>Cut Entire-Turn Locks from Hybrid Builds</h3>
+            <p><code>Xtra HERO Cross Crusader</code> and <code>Masked HERO Furnace</code> lock you into HERO monsters for the <em>entire turn</em>—meaning you cannot activate them if you already summoned a non-HERO monster earlier in the turn. Only run <code>Furnace</code> or <code>Cross Crusader</code> in pure/HERO-heavy lists or decks that stay strictly within Warrior/Main Deck lines on Turn 1.</p>
+          </div>
+
+          <div class="panel accent-violet">
+            <h3>Use Predaplant Verte Anaconda to Bypass Early Locks</h3>
+            <p>Unlike the TCG and OCG, <code>Verte Anaconda</code> remains legal in Master Duel. Ending your main combo with any two leftover Effect Monsters lets you summon <code>Verte</code> and send <code>Fusion Destiny</code> for <code>Destroyer Phoenix Enforcer</code> (<code>DPE</code>) as your very last Special Summon, keeping your earlier turn completely lock-free.</p>
+          </div>
+
+          <div class="panel accent-emerald">
+            <h3>Run the Lock-Free Dark Law Line in Combo Decks</h3>
+            <p><code>A Hero Lives</code> into <code>Elemental HERO Shadow Mist</code> (searching <code>Mask Change</code>) applies zero Summon restrictions. It costs half your LP but never interferes with generic Link, Synchro, or Xyz lines.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: MASTER DUEL BO1 & META SEQUENCING -->
+    <section class="slide" data-title="Master Duel BO1 & Meta Sequencing">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Ladder Adaptation · Section 2</div>
+          <h2 class="slide-title">Master Duel BO1 &amp; Meta Sequencing</h2>
+          <p class="slide-subtitle">Master Duel's Best-of-1 ladder heavily features Maxx "C", Mulcharmy hand traps, and Nibiru. Compact HERO packages excel at low-summon pivot lines.</p>
+        </div>
+        <span class="slide-tag">BO1 Hand Trap Survival</span>
+      </div>
+
+      <div class="slide-body">
+        <ul class="clean-list">
+          <li><strong>Pivot into 1-summon boards under <code>Maxx "C"</code>:</strong> If your opponent chains <code>Maxx "C"</code> to <code>A Hero Lives</code>, summon <code>Shadow Mist</code>, add <code>Mask Change</code>, Set it, and pass. Activate <code>Mask Change</code> during your opponent's Draw or Standby Phase to summon <code>Dark Law</code>—giving them only 1 draw on your turn while shutting down graveyard decks immediately. Hard-activating <code>Fusion Destiny</code> for <code>DPE</code> similarly gives just 1 draw.</li>
+          <li><strong>Respect the 5-summon <code>Nibiru</code> threshold:</strong> Compact HERO packages lack an in-archetype monster negate before summon 5. If your host deck cannot put up a negate early, cap your line at 4 summons with <code>DPE</code> and a Set <code>Mask Change</code>. If <code>Nibiru</code> drops, chain <code>Mask Change</code> on a DARK HERO so <code>Dark Law</code> hits the field cleanly or force them to trade <code>Nibiru</code> into a minimal board.</li>
+          <li><strong>Pair <code>Destiny HERO - Malicious</code> with <code>Denier</code>:</strong> With <code>Destiny HERO - Celestial</code> banned and <code>Malicious</code> unlimited in Master Duel, <code>Malicious</code> + <code>Destiny HERO - Denier</code> is the standard <code>Fusion Destiny</code> package. Use <code>Malicious</code> for Link/Fusion material, then trigger <code>Denier</code> to place a banished <code>Malicious</code> back on top of your deck—giving you free bodies on Turn 1 and guaranteed follow-up on Turn 3.</li>
+          <li><strong>Leverage the 2026 Masked HERO support for grind and resilience:</strong> <code>Masked HERO Dusk Crow</code>, <code>Masked HERO Furnace</code>, and <code>Masked HERO Fountain</code> dramatically cut bricks compared to the old <code>Vision HERO Increase</code> package. Sending <code>Masked HERO Fountain</code> to the GY (via <code>Furnace</code>'s discard, <code>Vyon</code>, or Fusion Summon) <em>Sets</em> <code>Mask Change</code> directly from your Deck or GY, bypassing both <code>Ash Blossom & Joyous Spring</code> and <code>Droll & Lock Bird</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CHAIN BLOCKING, BAITING, AND CHOKEPOINTS -->
+    <section class="slide" data-title="Chain Blocking, Baiting & Chokepoints">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Technical Play · Section 3</div>
+          <h2 class="slide-title">Chain Blocking, Baiting, and Chokepoints</h2>
+          <p class="slide-subtitle">With only 12 Main Deck slots, you rarely run backup copies of Polymerization or Xtra HERO Wonder Driver to recycle spells. Protect your single choke points carefully.</p>
+        </div>
+        <span class="slide-tag">Interaction Mastery</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="panel accent-cyan">
+            <h3>Dodge Targeting Negation with Mask Change</h3>
+            <p>If your opponent chains <code>Effect Veiler</code> or <code>Infinite Impermanence</code> to <code>Elemental HERO Stratos</code> or <code>Shadow Mist</code>, chain <code>Mask Change</code> targeting that monster. Because it leaves the field before the negation resolves, your search goes through and you immediately upgrade into <code>Dark Law</code>, <code>Masked HERO Blast</code> (bouncing backrow), or <code>Masked HERO Acid</code> (clearing Spells/Traps).</p>
+          </div>
+
+          <div class="panel accent-violet">
+            <h3>Chain-Block Shadow Mist and Faris</h3>
+            <p>When discarding <code>Shadow Mist</code> to Special Summon <code>Faris</code> (or fusing with <code>Shadow Mist</code> to summon <code>Elemental HERO Sunrise</code>), stack the triggers so the effect you <em>must</em> resolve sits at Chain Link 1 and the less critical search sits at Chain Link 2—blocking <code>Ash Blossom</code> from touching CL1.</p>
+          </div>
+
+          <div class="panel accent-gold">
+            <h3>Bait Hand Traps Before Committing Vyon</h3>
+            <p><code>Vision HERO Vyon</code>'s search for <code>Polymerization</code> is the single harshest negation point in compact Fusion variants. Lead with <code>A Hero Lives</code>, <code>Reinforcement of the Army</code>, or your primary deck's starters to draw out <code>Ash Blossom</code> and <code>Imperm</code> first.</p>
+          </div>
+
+          <div class="panel accent-crimson">
+            <h3>Protect DPE from Master Duel GY Hate</h3>
+            <p><code>Called by the Grave</code> and Bystials are common on ladder. Wait to pop <code>DPE</code> until your opponent commits a key card or enters a phase transition, and avoid sending <code>DPE</code> to the GY unnecessarily if you suspect a Bystial in hand unless you need to clear an active floodgate immediately.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: ENGINE CHOKEPOINTS & LOCK REFERENCE -->
+    <section class="slide" data-title="Engine Chokepoints & Lock Reference">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Quick Reference · Section 4</div>
+          <h2 class="slide-title">Engine Chokepoints &amp; Lock Reference</h2>
+          <p class="slide-subtitle">Exploiting Master Duel's unique banlist where Fusion Destiny, Malicious, and Celestial are Unlimited while Verte Anaconda is Limited to 1.</p>
+        </div>
+        <span class="slide-tag">Banlist &amp; Counter Matrix</span>
+      </div>
+
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Engine Piece</th>
+              <th>Restriction Scope</th>
+              <th>Primary Chokepoint / Counter</th>
+              <th>Optimal Playaround</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>A Hero Lives</code> → <code>Shadow Mist</code></td>
+              <td>None</td>
+              <td><code>Ash Blossom</code> on <code>A Hero Lives</code></td>
+              <td>Activate first to bait <code>Ash</code> before your Normal Summon</td>
+            </tr>
+            <tr>
+              <td><code>Fusion Destiny</code> (Hard Cast)</td>
+              <td>Rest of turn (DARK HERO only)</td>
+              <td><code>Ash Blossom</code></td>
+              <td>Resolve host deck combo first; cast as your final action</td>
+            </tr>
+            <tr>
+              <td><code>Verte Anaconda</code> → <code>Fusion Destiny</code></td>
+              <td>No Special Summons afterward</td>
+              <td><code>Imperm</code> / <code>Veiler</code> on <code>Verte</code></td>
+              <td>Bypasses <code>Ash Blossom</code> completely; end combo here</td>
+            </tr>
+            <tr>
+              <td><code>Vision HERO Faris</code> → <code>Vyon</code></td>
+              <td>Rest of turn (HERO Extra Deck)</td>
+              <td><code>Ash</code> / <code>Imperm</code> on <code>Vyon</code></td>
+              <td>Chain-block <code>Faris</code> with <code>Shadow Mist</code>; dodge with <code>Mask Change</code></td>
+            </tr>
+            <tr>
+              <td><code>Masked HERO Furnace</code> / <code>Fountain</code></td>
+              <td>Entire turn (HERO Extra Deck on <code>Furnace</code>)</td>
+              <td><code>Ash</code> on <code>Furnace</code></td>
+              <td>Pitch <code>Fountain</code> to Set <code>Mask Change</code> directly from Deck</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout violet">
+          <strong>Master Duel Banlist Note:</strong> <code>Fusion Destiny</code>, <code>Destiny HERO - Malicious</code>, and <code>Destiny HERO - Celestial</code> are all Unlimited (following <code>Celestial</code>'s unban to 3 in February 2025), while <code>Predaplant Verte Anaconda</code> remains Limited to 1. Choose the <strong>DPE Build</strong> for recurring disruption and Link bodies with minimal Extra Deck tax, or the <strong>Masked HERO Dark Law Build</strong> for one-sided graveyard hate and backrow disruption using the 2026 Masked HERO support.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: BUILD 1 — 12-CARD DPE + WARRIOR EXTENDER ENGINE -->
+    <section class="slide" data-title="Build 1: 12-Card DPE Engine">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Deck Architecture · Build 1</div>
+          <h2 class="slide-title">Build 1: 12-Card DPE + Warrior Extender Engine</h2>
+          <p class="slide-subtitle">Built for midrange and combo decks wanting recurring non-targeting pops (Destroyer Phoenix Enforcer) plus free Link-2/Rank 6 bodies in 2–3 Extra Deck slots.</p>
+        </div>
+        <span class="slide-tag">12 Main · 2–4 Extra</span>
+      </div>
+
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Card Name</th>
+              <th style="width: 64px;">Qty</th>
+              <th>Role in the 12-Card Shell</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Fusion Destiny</code></td>
+              <td><span class="qty-badge">3</span></td>
+              <td>1-card <code>DPE</code> starter; cast last to respect the rest-of-turn DARK HERO lock</td>
+            </tr>
+            <tr>
+              <td><code>A Hero Lives</code></td>
+              <td><span class="qty-badge">3</span></td>
+              <td>Zero-Normal-Summon starter; fetches <code>Stratos</code> to bait <code>Ash Blossom</code> with no locks</td>
+            </tr>
+            <tr>
+              <td><code>Elemental HERO Stratos</code></td>
+              <td><span class="qty-badge">1</span></td>
+              <td>Searches <code>Vyon</code> (or <code>Malicious</code> for discard fodder) and pops backrow going second</td>
+            </tr>
+            <tr>
+              <td><code>Vision HERO Vyon</code></td>
+              <td><span class="qty-badge">1</span></td>
+              <td>1-card <code>Verte Anaconda</code> → <code>DPE</code> by dumping <code>Malicious</code> #1 to summon <code>Malicious</code> #2</td>
+            </tr>
+            <tr>
+              <td><code>Destiny HERO - Malicious</code></td>
+              <td><span class="qty-badge">3</span></td>
+              <td>Needs 3 copies so <code>Vyon</code> can burn 2 for <code>Verte</code> while keeping #3 in Deck for <code>Fusion Destiny</code></td>
+            </tr>
+            <tr>
+              <td><code>Destiny HERO - Denier</code></td>
+              <td><span class="qty-badge">1</span></td>
+              <td>Second <code>Fusion Destiny</code> material; revives from GY and recycles a banished <code>Malicious</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="panel accent-crimson">
+            <h3>Extra Deck Core (2 Mandatory / 1–2 Flex)</h3>
+            <p>1x <code>Destiny HERO - Destroyer Phoenix Enforcer</code>, 1x <code>Predaplant Verte Anaconda</code>, plus optional 1x <code>S:P Little Knight</code> (generic Link-2 payoff off <code>Stratos</code> + <code>Vyon</code>/<code>Malicious</code>) or 1x <code>Xtra HERO Cross Crusader</code> (only in HERO/Warrior-locked lists).</p>
+          </div>
+          <div class="panel accent-cyan">
+            <h3>Low-Brick Control Swap</h3>
+            <p>If your deck cannot use <code>Malicious</code> bodies for Link/Synchro climbs, swap the 4 Destiny HEROs (3x <code>Malicious</code> + 1x <code>Denier</code>) for 1x <code>Destiny HERO - Celestial</code>, 1x <code>Destiny HERO - Dasher</code>, 1x <code>Elemental HERO Shadow Mist</code>, and 1x <code>Mask Change</code>—trading Link climbing for a Turn 3 Draw-2 and backup <code>Dark Law</code> line.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: BUILD 2 — 12-CARD MASKED HERO DARK LAW ENGINE -->
+    <section class="slide" data-title="Build 2: 12-Card Dark Law Engine">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Deck Architecture · Build 2</div>
+          <h2 class="slide-title">Build 2: 12-Card Masked HERO Dark Law Engine</h2>
+          <p class="slide-subtitle">Built around the 2026 Masked HERO monsters (Dusk Crow, Fountain, Furnace) to put up Dark Law cleanly under Maxx "C" while dodging Ash and Droll.</p>
+        </div>
+        <span class="slide-tag">12 Main · 3–5 Extra</span>
+      </div>
+
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Card Name</th>
+              <th style="width: 64px;">Qty</th>
+              <th>Role in the 12-Card Shell</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>A Hero Lives</code></td>
+              <td><span class="qty-badge">3</span></td>
+              <td>Lock-free 1-card <code>Dark Law</code> (<code>Shadow Mist</code> → <code>Mask Change</code>) or <code>Stratos</code> starter</td>
+            </tr>
+            <tr>
+              <td><code>Masked HERO Dusk Crow</code></td>
+              <td><span class="qty-badge">2</span></td>
+              <td>Banishes a GY HERO to Special Summon itself; searches <code>Fountain</code> or <code>Furnace</code> with zero locks</td>
+            </tr>
+            <tr>
+              <td><code>Elemental HERO Shadow Mist</code></td>
+              <td><span class="qty-badge">2</span></td>
+              <td>Primary <code>A Hero Lives</code> target for <code>Mask Change</code>; 2 copies prevent drawing 1 from bricking <code>Lives</code></td>
+            </tr>
+            <tr>
+              <td><code>Elemental HERO Stratos</code></td>
+              <td><span class="qty-badge">1</span></td>
+              <td>Bridges into <code>Dusk Crow</code> or <code>Shadow Mist</code>; serves as a WIND target for <code>Masked HERO Blast</code></td>
+            </tr>
+            <tr>
+              <td><code>Masked HERO Fountain</code></td>
+              <td><span class="qty-badge">1</span></td>
+              <td>Reveals in hand to SS a HERO in DEF; sets <code>Mask Change</code> from Deck/GY when sent by effect or cost</td>
+            </tr>
+            <tr>
+              <td><code>Masked HERO Furnace</code></td>
+              <td><span class="qty-badge">1</span></td>
+              <td>Reveals in hand to add <code>Mask Change</code> and pitch <code>Fountain</code> or <code>Shadow Mist</code> (entire-turn HERO ED lock)</td>
+            </tr>
+            <tr>
+              <td><code>Mask Change</code></td>
+              <td><span class="qty-badge">2</span></td>
+              <td>Keeps <code>Shadow Mist</code> live if you open 1 copy and enables double-Mask turns (<code>Dark Law</code> + <code>Acid</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="panel accent-violet">
+            <h3>Extra Deck Core (3 Mandatory / 1–2 Flex)</h3>
+            <p>2x <code>Masked HERO Dark Law</code> (cut to 1 if tight), 1x <code>Masked HERO Acid</code> (Quick-Play backrow wipe off <code>Fountain</code>), plus optional 1x <code>Masked HERO Blast</code> (dodges targeting negation on <code>Stratos</code>) and 1x <code>Masked HERO Atomic</code> (revives non-FIRE Masked HERO like <code>Dark Law</code> and re-Sets <code>Mask Change</code> in End Phase).</p>
+          </div>
+          <div class="panel accent-emerald">
+            <h3>Zero-Lock Hybrid Swap</h3>
+            <p>Because <code>Masked HERO Furnace</code> locks your Extra Deck to HERO monsters for the <em>entire turn</em>, cut 1x <code>Furnace</code> for 1x <code>Reinforcement of the Army</code> (or a 3rd <code>Dusk Crow</code>) if your host deck summons non-HERO Extra Deck monsters. That leaves the entire 12-card engine <strong>100% lock-free</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: HEAD-TO-HEAD COMPARISON -->
+    <section class="slide" data-title="DPE Build vs. Dark Law Build">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Shell Selection · Comparison</div>
+          <h2 class="slide-title">DPE Build vs. Masked HERO Dark Law Build</h2>
+          <p class="slide-subtitle">Both 12-card shells prioritize 4-summon Nibiru-safe ceilings and 1-summon Maxx "C" pivots while keeping lock friction minimal.</p>
+        </div>
+        <span class="slide-tag">Side-by-Side Matrix</span>
+      </div>
+
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Evaluation Factor</th>
+              <th>12-Card DPE Build</th>
+              <th>12-Card Dark Law Build</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Primary Disruption</strong></td>
+              <td>Recurring non-targeting pop every turn (<code>DPE</code>)</td>
+              <td>One-sided <code>Macro Cosmos</code> + random hand rip (<code>Dark Law</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Extra Deck Tax</strong></td>
+              <td><strong>Low (2–3 slots):</strong> <code>DPE</code> + <code>Verte</code></td>
+              <td><strong>Moderate (3–5 slots):</strong> <code>Dark Law</code>, <code>Acid</code>, optional <code>Blast</code>/<code>Atomic</code></td>
+            </tr>
+            <tr>
+              <td><strong>Main Deck Garnets</strong></td>
+              <td><strong>Higher (4 soft/hard garnets):</strong> 3x <code>Malicious</code>, 1x <code>Denier</code></td>
+              <td><strong>Lower (1–2 soft bricks):</strong> <code>Fountain</code> and <code>Mask Change</code> are usable in hand</td>
+            </tr>
+            <tr>
+              <td><strong>Extra Deck Lock Friction</strong></td>
+              <td><strong>Low:</strong> <code>Verte</code> / <code>Fusion Destiny</code> only restrict <em>after</em> resolving</td>
+              <td><strong>Zero</strong> (without <code>Furnace</code>) or <strong>Strict</strong> (if activating <code>Furnace</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Performance Under <code>Maxx "C"</code></strong></td>
+              <td>Strong — hard <code>Fusion Destiny</code> gives 1 draw for <code>DPE</code></td>
+              <td>Elite — <code>A Hero Lives</code> → <code>Shadow Mist</code> gives 1 draw; <code>Mask Change</code> resolves on opponent's turn</td>
+            </tr>
+            <tr>
+              <td><strong>Going Second Utility</strong></td>
+              <td>Strong — <code>DPE</code> clears threats and lowers opponent ATK</td>
+              <td>High ceiling — <code>Acid</code> wipes backrow and <code>Mask Change</code> pushes lethal in Battle Phase</td>
+            </tr>
+            <tr>
+              <td><strong>Best Host Archetypes</strong></td>
+              <td>Warrior piles, Orcust, Tearlaments, Sky Striker, generic Link midrange</td>
+              <td>Control/trap decks, Runick, Labrynth hybrids, or combo decks facing GY-heavy metas</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: BUILD 1 COMBO LINES (12-CARD DPE ENGINE) -->
+    <section class="slide" data-title="Build 1 Combos: 12-Card DPE Lines">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Combo Execution · Build 1</div>
+          <h2 class="slide-title">Build 1: 12-Card DPE Engine Lines</h2>
+          <p class="slide-subtitle">Four-summon Nibiru-safe Verte routing, 1-summon Maxx "C" pivots, and S:P Little Knight extensions.</p>
+        </div>
+        <span class="slide-tag">Turn 1 Sequencing</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="panel accent-crimson">
+            <h3>1-Card Vision HERO Vyon (Nibiru-Safe Verte + DPE)</h3>
+            <ol class="step-list">
+              <li><strong>Normal Summon <code>Vision HERO Vyon</code> (Summon 1):</strong> Send <code>Destiny HERO - Malicious</code> (#1) from Deck to GY.</li>
+              <li><strong>Summon 2nd <code>Malicious</code> (Summon 2):</strong> Banish <code>Malicious</code> (#1) to SS <code>Malicious</code> (#2) from Deck, leaving copy #3 in Deck.</li>
+              <li><strong>Link Summon <code>Predaplant Verte Anaconda</code> (Summon 3):</strong> Link <code>Vyon</code> + <code>Malicious</code> (#2). Finish all host-deck Special Summons before Step 4.</li>
+              <li><strong>Send <code>Fusion Destiny</code> via <code>Verte</code> (Summon 4):</strong> Pay 2000 LP, send <code>Fusion Destiny</code>, and fuse <code>Malicious</code> (#3) + <code>Destiny HERO - Denier</code> into <code>DPE</code>.</li>
+            </ol>
+            <p style="margin-top: 8px; font-size: 0.82rem; color: var(--text-secondary);">
+              <strong>From 1-Card <code>A Hero Lives</code>:</strong> Pay half LP → SS <code>Stratos</code> (1) → add <code>Vyon</code> → NS <code>Vyon</code> (2) dumping <code>Malicious</code> (#1) → Link into <code>Verte</code> (3) → <code>DPE</code> (4), saving <code>Malicious</code> banishes for Turn 3.
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="panel accent-gold">
+              <h3>1-Card Fusion Destiny (Maxx "C" Pivot)</h3>
+              <ol class="step-list">
+                <li>Finish your host deck's entire Turn 1 combo first (<code>Fusion Destiny</code> locks DARK HERO Special Summons afterward).</li>
+                <li>Activate <code>Fusion Destiny</code> last, fusing <code>Malicious</code> (#1) + <code>Denier</code> from Deck into <code>DPE</code> (1 summon total).</li>
+                <li><strong>Turn 3 Follow-Up:</strong> Banish <code>Malicious</code> (#1) → SS <code>Malicious</code> (#2) → revive <code>Denier</code> placing banished <code>Malicious</code> (#1) on top of Deck → Link both away → banish <code>Malicious</code> (#2) to SS <code>Malicious</code> (#1) again.</li>
+              </ol>
+            </div>
+
+            <div class="panel accent-cyan">
+              <h3>2-Card A Hero Lives + Fusion Destiny</h3>
+              <ol class="step-list">
+                <li><code>A Hero Lives</code> → SS <code>Stratos</code> (1) → add <code>Vyon</code> → NS <code>Vyon</code> (2) → dump <code>Malicious</code> (#1).</li>
+                <li><strong>4-Summon Safe Line:</strong> Skip <code>Malicious</code>, Link <code>Stratos</code> + <code>Vyon</code> into <code>S:P Little Knight</code> (3), hard-cast <code>Fusion Destiny</code> for <code>DPE</code> (4).</li>
+                <li><strong>5-Summon Greed Line:</strong> Banish <code>Malicious</code> (#1) for #2 (3), Link into <code>S:P Little Knight</code> (4), keep Level 6 body, then hard-cast <code>Fusion Destiny</code> for <code>DPE</code> (5).</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: BUILD 2 COMBO LINES & TURN 1 COMPARISON -->
+    <section class="slide" data-title="Build 2 Combos & Line Comparison">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Combo Execution · Build 2</div>
+          <h2 class="slide-title">Build 2: Masked HERO Dark Law Lines &amp; Comparison</h2>
+          <p class="slide-subtitle">Flagship 2026 Dusk Crow + Fountain relay, lock-free hybrid lines, and full Turn 1 line comparison.</p>
+        </div>
+        <span class="slide-tag">3–4 Summon Ceilings</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="panel accent-emerald">
+            <h3>1-Card A Hero Lives (Lock-Free)</h3>
+            <ol class="step-list">
+              <li><code>A Hero Lives</code> → SS <code>Shadow Mist</code> (1) → search <code>Mask Change</code>.</li>
+              <li>Set <code>Mask Change</code> with <strong>zero locks</strong> and NS unused; flip in Draw/Standby Phase for <code>Dark Law</code>.</li>
+            </ol>
+            <h3 style="margin-top: 10px;">1-Card Dusk Crow (HERO Lock)</h3>
+            <ol class="step-list">
+              <li>NS <code>Dusk Crow</code> (1) → add <code>Furnace</code> → reveal &amp; discard <code>Furnace</code> for <code>Mask Change</code>.</li>
+              <li><code>Mask Change</code> on <code>Dusk Crow</code> → <code>Dark Law</code> (2) → trigger <code>Furnace</code> in GY to SS itself (3).</li>
+            </ol>
+          </div>
+
+          <div class="panel accent-violet">
+            <h3>2-Card Dusk Crow + Fountain (Atomic Relay)</h3>
+            <ol class="step-list">
+              <li>Reveal <code>Fountain</code> → SS <code>Dusk Crow</code> in DEF (1, NS unused) → search <code>Furnace</code>.</li>
+              <li>Reveal <code>Furnace</code> → add <code>Mask Change</code> (#1) &amp; discard <code>Fountain</code> → <code>Fountain</code> Sets <code>Mask Change</code> (#2) from Deck (bypasses <code>Ash</code>/<code>Droll</code>).</li>
+              <li><code>Mask Change</code> (#1) on <code>Dusk Crow</code> → <code>Dark Law</code> (2) → SS <code>Furnace</code> (3). Turn 2 flip <code>Mask Change</code> (#2) on <code>Furnace</code> → <code>Masked HERO Atomic</code> reviving <code>Dark Law</code> &amp; re-Setting <code>Mask Change</code>.</li>
+            </ol>
+          </div>
+
+          <div class="panel accent-cyan">
+            <h3>2-Card A Hero Lives + Dusk Crow (0 Locks)</h3>
+            <ol class="step-list">
+              <li><code>A Hero Lives</code> → SS <code>Shadow Mist</code> (1) → add &amp; activate <code>Mask Change</code> → <code>Dark Law</code> (2).</li>
+              <li>Banish <code>Shadow Mist</code> → SS <code>Dusk Crow</code> (3) → search <code>Fountain</code> → reveal <code>Fountain</code> to SS itself in DEF (4).</li>
+              <li>Result: <code>Dark Law</code> + two Level 4 Warriors for Rank 4 or <code>S:P Little Knight</code> with <strong>zero locks</strong> &amp; NS open.</li>
+            </ol>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Combo Line</th>
+              <th>Build</th>
+              <th>Summons</th>
+              <th>Extra Deck Lock</th>
+              <th>End Board (HERO Engine Only)</th>
+              <th>Maxx "C" / Nibiru</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1-Card <code>Fusion Destiny</code></td>
+              <td>DPE</td>
+              <td>1</td>
+              <td>Rest of turn (DARK HERO)</td>
+              <td><code>DPE</code> + <code>Malicious</code>/<code>Denier</code> GY</td>
+              <td>1 draw / Nibiru-proof</td>
+            </tr>
+            <tr>
+              <td>1-Card <code>Vyon</code> (or <code>A Hero Lives</code>)</td>
+              <td>DPE</td>
+              <td>4</td>
+              <td>After <code>Verte</code> resolves</td>
+              <td><code>Verte</code> + <code>DPE</code> + GY follow-up</td>
+              <td>Pivot to pass / Nibiru-proof</td>
+            </tr>
+            <tr>
+              <td>2-Card <code>A Hero Lives</code> + <code>Fusion Destiny</code></td>
+              <td>DPE</td>
+              <td>4–5</td>
+              <td>Rest of turn (after <code>FD</code>)</td>
+              <td><code>S:P Little Knight</code> + <code>DPE</code> (+ Lv 6)</td>
+              <td>Safe at 4; greedy at 5</td>
+            </tr>
+            <tr>
+              <td>1-Card <code>A Hero Lives</code></td>
+              <td>Dark Law</td>
+              <td>1</td>
+              <td>None</td>
+              <td><code>Shadow Mist</code> + Set <code>Mask Change</code></td>
+              <td>1 draw / Nibiru-proof</td>
+            </tr>
+            <tr>
+              <td>2-Card <code>Dusk Crow</code> + <code>Fountain</code></td>
+              <td>Dark Law</td>
+              <td>3</td>
+              <td>Entire turn (HERO only)</td>
+              <td><code>Dark Law</code> + <code>Furnace</code> + Set <code>Mask Change</code></td>
+              <td>Strong / Nibiru-proof</td>
+            </tr>
+            <tr>
+              <td>2-Card <code>A Hero Lives</code> + <code>Dusk Crow</code></td>
+              <td>Dark Law</td>
+              <td>4</td>
+              <td>None</td>
+              <td><code>Dark Law</code> + 2x Lv 4 Warriors (NS unused)</td>
+              <td>Stop at Step 1 / Nibiru-proof</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: HYBRID MODULE I — MILLENNIUM EXODIA + MASKED HERO -->
+    <section class="slide" data-title="Hybrid I: Millennium Exodia Conflicts">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Hybrid Integration · Millennium Exodia</div>
+          <h2 class="slide-title">Millennium Exodia + Masked HERO: Rules &amp; Locks</h2>
+          <p class="slide-subtitle">Cutting Masked HERO Furnace, trimming A Hero Lives, and adding Mask Change II turns Millennium Ankh's board wipe into a two-plan bridge.</p>
+        </div>
+        <span class="slide-tag">3 Core Rules Conflicts</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="panel accent-crimson">
+            <h3>1. Millennium Ankh Shuffles Face-Up HEROs</h3>
+            <p>When <code>Millennium Ankh</code> Special Summons <code>The Unstoppable Exodia Incarnate</code>, it immediately shuffles every face-up Monster Card you control back into the Deck except Level 10+ <code>Exodia</code> and <code>Millennium</code> monsters, and stops you from Summoning for the rest of the turn. You cannot end Turn 1 on both <code>Exodia Incarnate</code> and a face-up <code>Dark Law</code> via normal <code>Ankh</code> resolution.</p>
+          </div>
+
+          <div class="panel accent-gold">
+            <h3>2. Mask Change Face-Up Ruling</h3>
+            <p>Per official rulings, <code>Mask Change</code> can only target a <strong>face-up</strong> HERO monster on activation, so Setting <code>Shadow Mist</code> face-down to survive <code>Ankh</code> does not let you flip <code>Mask Change</code> on your opponent's turn.</p>
+          </div>
+
+          <div class="panel accent-violet">
+            <h3>3. Furnace Hard-Conflicts with Ankh</h3>
+            <p><code>Masked HERO Furnace</code>'s hand reveal locks your Extra Deck to HERO monsters for the <em>entire turn</em>, making it illegal to activate <code>Millennium Ankh</code> that turn because <code>The Unstoppable Exodia Incarnate</code> is a Spellcaster Fusion. <strong>Cut <code>Furnace</code> (and <code>Masked HERO Atomic</code>) completely.</strong></p>
+          </div>
+
+          <div class="panel accent-cyan">
+            <h3>4. LP Cost Tension</h3>
+            <p><code>A Hero Lives</code> halves your LP, which directly weakens <code>The Unstoppable Exodia Incarnate</code>'s damage-calculation ATK gain (equal to your current LP) and squeezes the 2000 LP payments required by <code>Sengenjin</code>, <code>Shield</code>, and <code>Golem</code> when you do not already hold <code>Ankh</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: MILLENNIUM-ADAPTED 12-CARD DECK & EXTRA DECK -->
+    <section class="slide" data-title="Millennium-Adapted 12-Card Deck & Extra">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Millennium Exodia · Deck Ratios</div>
+          <h2 class="slide-title">Millennium-Adapted 12-Card Main &amp; Extra Deck</h2>
+          <p class="slide-subtitle">Zero HERO Extra Deck locks, lower LP burn via ROTA, and Mask Change II bridging surviving Millennium bodies into Masked HEROs.</p>
+        </div>
+        <span class="slide-tag">12 Main · 5–6 Extra</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Main Deck Card</th>
+                  <th style="width: 52px;">Qty</th>
+                  <th>Why It Fits Millennium</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>A Hero Lives</code></td>
+                  <td><span class="qty-badge">2</span></td>
+                  <td>Trimmed from 3 to protect LP for <code>Exodia Incarnate</code>; baits <code>Ash</code></td>
+                </tr>
+                <tr>
+                  <td><code>Reinforcement of the Army</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td>0-LP starter using free Normal Summon for <code>Stratos</code>, <code>Dusk Crow</code>, or <code>Shadow Mist</code></td>
+                </tr>
+                <tr>
+                  <td><code>Masked HERO Dusk Crow</code></td>
+                  <td><span class="qty-badge">2</span></td>
+                  <td>Zero-lock Normal Summon or GY-banish extender searching <code>Fountain</code></td>
+                </tr>
+                <tr>
+                  <td><code>Elemental HERO Shadow Mist</code></td>
+                  <td><span class="qty-badge">2</span></td>
+                  <td>SS searches <code>Mask Change</code> <em>or</em> <code>Mask Change II</code>; GY searches HERO for Turn 3</td>
+                </tr>
+                <tr>
+                  <td><code>Elemental HERO Stratos</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td>Uses free Normal Summon to bridge, pop backrow, or tag into <code>Blast</code></td>
+                </tr>
+                <tr>
+                  <td><code>Masked HERO Fountain</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td>SS a HERO in DEF; Sets <code>Mask Change</code> from Deck when discarded for <code>Mask Change II</code></td>
+                </tr>
+                <tr>
+                  <td><code>Mask Change</code></td>
+                  <td><span class="qty-badge">2</span></td>
+                  <td>Primary <code>Dark Law</code> / <code>Acid</code> / <code>Blast</code> enabler on non-<code>Ankh</code> turns &amp; Turn 3 OTKs</td>
+                </tr>
+                <tr>
+                  <td><code>Mask Change II</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td>Survives <code>Ankh</code> Set; converts face-up <code>Millennium</code> bodies into Masked HEROs Turn 2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Extra Deck Card</th>
+                  <th style="width: 52px;">Qty</th>
+                  <th>Target &amp; Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Masked HERO Dark Law</code></td>
+                  <td><span class="qty-badge">2</span></td>
+                  <td>Core payoff on Plan B turns or Turn 3 (cut to 1 if running both <code>Koga</code> &amp; <code>Anki</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>Masked HERO Dian</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td>EARTH Lv 8 via <code>Mask Change II</code> on <code>Shield of the Millennium Dynasty</code> (Lv 5) or <code>Golem</code> (Lv 6); battle kill SS <code>Shadow Mist</code> → <code>Dark Law</code></td>
+                </tr>
+                <tr>
+                  <td><code>Masked HERO Acid</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td>Quick-Play Spell/Trap wipe off <code>Masked HERO Fountain</code> (WATER)</td>
+                </tr>
+                <tr>
+                  <td><code>Masked HERO Blast</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td>Tag-out off <code>Stratos</code> (WIND) or <code>Mask Change II</code> off <code>Fiend Reflection of the Millennium</code> (WIND Lv 4)</td>
+                </tr>
+                <tr>
+                  <td><code>Masked HERO Koga</code> / <code>Anki</code></td>
+                  <td><span class="qty-badge">1</span></td>
+                  <td><code>Koga</code> (LIGHT Lv 8) off <code>Maiden of the Millennium Moon</code> (Lv 4) or <code>Anki</code> (DARK Lv 8) for lethal</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="callout">
+              <strong>Level Restriction Note:</strong> <code>Sengenjin Wakes from a Millennium</code> and <code>Heart of the Blue-Eyes</code> are Level 8, and <code>The Unstoppable Exodia Incarnate</code> is Level 10, so none of them can be targeted by <code>Mask Change II</code> (which requires summoning a Masked HERO of a strictly <em>higher</em> Level).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: MILLENNIUM EXODIA TURN 1 SEQUENCING -->
+    <section class="slide" data-title="Millennium Exodia Turn 1 Sequencing">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Millennium Exodia · Gameplans</div>
+          <h2 class="slide-title">Turn 1 Sequencing Blueprints &amp; Ankh-less Option</h2>
+          <p class="slide-subtitle">Seamless Plan A (Exodia + Mask Change II) and Plan B (Lock-Free Dark Law) routing.</p>
+        </div>
+        <span class="slide-tag">Two-Plan Flexibility</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="panel accent-gold">
+            <h3>Plan A: Opening Millennium Ankh + HERO Access</h3>
+            <ol class="step-list">
+              <li><strong>Lead with <code>A Hero Lives</code> (or <code>Fountain</code> revealing <code>Shadow Mist</code>)</strong> only to search <code>Mask Change II</code> and bait <code>Ash Blossom</code> first. <em>(If you already hold <code>Ankh</code> + <code>Golem</code> protection, save <code>Lives</code> for Turn 3 so <code>Exodia Incarnate</code> keeps 8000 ATK.)</em></li>
+              <li>Search <code>Mask Change II</code> off <code>Shadow Mist</code> and Set it.</li>
+              <li>Resolve <code>Millennium</code> Continuous Spells (<code>Shield</code> / <code>Golem</code> / <code>Sengenjin</code>). Use <code>Wedju Temple</code> to place any spare HERO from hand into the S/T Zone—<code>Ankh</code> will shuffle it back into Deck and clear the zone for <code>Exxod Fires of Rage</code>.</li>
+              <li>Activate <code>Millennium Ankh</code> last for <code>The Unstoppable Exodia Incarnate</code> and Set <code>Exxod Fires of Rage</code> in the End Phase.</li>
+              <li><strong>Turn 2:</strong> Flip <code>Mask Change II</code> on <code>Shield</code>/<code>Golem</code> → <code>Dian</code> (or <code>Fiend Reflection</code> → <code>Blast</code>). Discarding <code>Fountain</code> Sets <code>Mask Change</code> from Deck; discarding <code>Shadow Mist</code> searches <code>Dusk Crow</code>.</li>
+            </ol>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="panel accent-emerald">
+              <h3>Plan B: Opponent Stops Ankh (or No Ankh Opened)</h3>
+              <ol class="step-list">
+                <li>Pivot cleanly into the <strong>100% lock-free <code>Dark Law</code> board</strong>: NS <code>Stratos</code>/<code>Dusk Crow</code>, or <code>A Hero Lives</code> → <code>Shadow Mist</code> → <code>Mask Change</code> → pass on <code>Dark Law</code> + surviving <code>Sengenjin</code> / <code>Shield</code> / <code>Maiden</code>.</li>
+                <li><code>Dark Law</code>'s one-sided banishment shuts down GY decks and buys a turn cycle to draw <code>Ankh</code> or <code>Heart of the Blue-Eyes</code>.</li>
+              </ol>
+            </div>
+
+            <div class="panel accent-violet">
+              <h3>Alternative Option: Dropping Millennium Ankh Completely</h3>
+              <p>Cut <code>Millennium Ankh</code> and the 5 <code>Forbidden One</code> pieces to run the <strong>Ankh-less Millennium Engine</strong> (3x <code>Sengenjin</code>, 3x <code>Golem</code>, 3x <code>Wedju Temple</code>, 1x <code>Shield</code>). Without <code>Ankh</code>'s shuffle-back or Summon lock, your Millennium monsters become free Rank 8 Xyz (<code>Number 90: Galaxy-Eyes Photon Lord</code> / <code>The Zombie Vampire</code>) and <code>S:P Little Knight</code> material directly alongside <code>Dark Law</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: HYBRID MODULE II — ANKH-LESS MILLENNIUM + DARK LAW -->
+    <section class="slide" data-title="Hybrid II: Ankh-less Millennium + Dark Law">
+      <div class="slide-header">
+        <div>
+          <div class="slide-kicker">Hybrid Integration · Ankh-less Rank 8 Engine</div>
+          <h2 class="slide-title">Ankh-less Millennium + Dark Law: Deck, LP Rule &amp; Combos</h2>
+          <p class="slide-subtitle">Insulate your entire HERO line behind a 4th-summon Photon Lord Nibiru negate and end Turn 1 with Dark Law beside Rank 8 bosses.</p>
+        </div>
+        <span class="slide-tag">Full Turn 1 Ceiling</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Main &amp; Extra Core</th>
+                  <th style="width: 56px;">Qty</th>
+                  <th>Synergy &amp; Role (<code>Furnace</code> Stays Cut)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>A Hero Lives</code> / <code>ROTA</code></td>
+                  <td><span class="qty-badge">2 / 1</span></td>
+                  <td>2x <code>Lives</code> avoids LP conflict with <code>Sengenjin</code>; 1x <code>ROTA</code> is 0-LP starter</td>
+                </tr>
+                <tr>
+                  <td><code>Shadow Mist</code> / <code>Dusk Crow</code></td>
+                  <td><span class="qty-badge">2 / 2</span></td>
+                  <td><code>Shadow Mist</code> triggers when sent from S/T Zone by <code>Doomed Dragon</code></td>
+                </tr>
+                <tr>
+                  <td><code>Stratos</code> / <code>Fountain</code></td>
+                  <td><span class="qty-badge">1 / 1</span></td>
+                  <td><code>Fountain</code> reveals to SS <code>Shadow Mist</code> in DEF for 0 LP</td>
+                </tr>
+                <tr>
+                  <td><code>Mask Change</code> / <code>Mask Change II</code></td>
+                  <td><span class="qty-badge">2 / 1</span></td>
+                  <td><code>Mask Change II</code> turns <code>Golem</code> (Lv 6) / <code>Shield</code> (Lv 5) into <code>Dian</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Millennium Package (9–10)</strong></td>
+                  <td><span class="qty-badge">3/3/3/1</span></td>
+                  <td>3x <code>Sengenjin Wakes from a Millennium</code>, 3x <code>Golem that Guards the Millennium Treasures</code>, 3x <code>Wedju Temple</code>, 1x <code>Shield</code> (+18–19 BO1 staples like <code>Maxx "C"</code>, <code>Ash Blossom</code>, <code>Mulcharmy</code>, <code>Imperm</code>, <code>Called by the Grave</code>, <code>Crossout Designator</code>, <code>Forbidden Droplet</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Extra Deck Core (11 + 4 Flex)</strong></td>
+                  <td><span class="qty-badge">11</span></td>
+                  <td>1x <code>Snake-Eyes Doomed Dragon</code>, 1x <code>Number 90: Galaxy-Eyes Photon Lord</code>, 1x <code>Number 38: Hope Harbinger Dragon Titanic Galaxy</code>, 1x <code>The Zombie Vampire</code>, 1x <code>S:P Little Knight</code>, 1x <code>I:P Masquerena</code>, 2x <code>Dark Law</code>, 1x <code>Dian</code>, 1x <code>Acid</code>, 1x <code>Blast</code> (+4 flex: <code>Anki</code>, <code>Dingirsu, the Orcust of the Evening Star</code>, <code>Ty-Phon</code>, <code>Linkuriboh</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="panel accent-crimson">
+              <h3>Critical LP Rule (A Hero Lives vs. Sengenjin)</h3>
+              <ul class="clean-list" style="font-size: 0.83rem;">
+                <li><strong>Never summon <code>Sengenjin</code> before <code>A Hero Lives</code>:</strong> Controlling a face-up monster makes <code>Lives</code> dead.</li>
+                <li><strong>Never pay for both <code>Sengenjin</code> &amp; <code>Golem</code> after <code>Lives</code>:</strong> 8000 → 4000 → 2000 LP leaves you unable to pay the second 2000 LP.</li>
+                <li><strong>With 0-LP HERO hands</strong> (<code>ROTA</code>, <code>Stratos</code>, <code>Dusk Crow</code>, <code>Fountain</code>): Resolve full 4000 LP Millennium line into <code>Photon Lord</code> <em>first</em>, then deploy HEROs protected from <code>Nibiru</code>.</li>
+              </ul>
+            </div>
+
+            <div class="panel accent-cyan">
+              <h3>Turn 1 Combo Blueprints</h3>
+              <ul class="clean-list" style="font-size: 0.82rem;">
+                <li><strong>Flagship 0-LP Line (<code>Sengenjin</code> + <code>Dusk Crow</code> + <code>Shadow Mist</code>):</strong> <code>Sengenjin</code> (1) → <code>Golem</code> (2) → <code>Wedju Temple</code> sends 2 S/T monsters for <code>Doomed Dragon</code> (3) → Xyz <code>Photon Lord</code> (4, Nibiru-proof) → NS <code>Dusk Crow</code> (5) → add &amp; reveal <code>Fountain</code> to SS <code>Shadow Mist</code> (6) → search <code>Mask Change</code> → Link <code>Golem</code> + <code>Dusk Crow</code> into <code>S:P Little Knight</code> + Set <code>Mask Change</code> for <code>Dark Law</code>.</li>
+                <li><strong>2-Card Bridge (<code>Sengenjin</code> + <code>Shadow Mist</code>):</strong> Place <code>Shadow Mist</code> via <code>Wedju Temple</code> → send for <code>Doomed Dragon</code> (3) → <code>Shadow Mist</code> searches <code>Dusk Crow</code> → <code>Photon Lord</code> (4) → banish <code>Shadow Mist</code> for <code>Dusk Crow</code> (5) → search &amp; SS <code>Fountain</code> (6) → Link into <code>S:P Little Knight</code> / <code>I:P Masquerena</code>.</li>
+                <li><strong>2000-LP Line (<code>A Hero Lives</code> + <code>Sengenjin</code> + <code>Wedju Temple</code>):</strong> <code>A Hero Lives</code> (4000 LP) → <code>Shadow Mist</code> (1) + <code>Mask Change</code> → <code>Sengenjin</code> (2000 LP, Summon 2) → add <code>Golem</code> → <code>Wedju Temple</code> places <code>Golem</code> + Deck Millennium → 0-LP <code>Doomed Dragon</code> (3) → <code>Photon Lord</code> (4) + Set <code>Mask Change</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <footer class="bottombar">
+    <div style="font-size: 0.78rem; color: var(--text-muted);">
+      Keys: <strong>← / →</strong> Navigate · <strong>F</strong> Fullscreen · <strong>Click card</strong> to inspect
+    </div>
+
+    <div class="nav-group">
+      <button class="nav-btn" id="prevBtn">← Previous</button>
+      <span class="slide-counter" id="slideCounter">1 / 14</span>
+      <button class="nav-btn" id="nextBtn">Next →</button>
+    </div>
+  </footer>
+
+  <!-- Slide Directory Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <strong>Presentation Slides</strong>
+        <button class="icon-btn" id="closeDrawerBtn">✕</button>
+      </div>
+      <div id="drawerList" style="display: flex; flex-direction: column; gap: 7px;"></div>
+    </aside>
+  </div>
+
+  <!-- Card Detail Modal -->
+  <div class="card-modal" id="cardModal">
+    <div class="card-modal-box">
+      <button class="modal-close" id="closeModalBtn">✕</button>
+      <img id="modalImg" src="" alt="Card Artwork" referrerpolicy="no-referrer" />
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div id="modalType" style="font-size: 0.74rem; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase;"></div>
+        <h3 id="modalName" style="font-size: 1.25rem; color: #fff;"></h3>
+        <div id="modalStats" style="font-size: 0.82rem; font-weight: 700; color: var(--accent-gold);"></div>
+        <p id="modalDesc" style="font-size: 0.83rem; line-height: 1.5; color: #cbd5e1; max-height: 260px; overflow-y: auto; white-space: pre-line;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CANONICAL CARD DICTIONARY & ALIAS MAPPING
+    // =========================================================================
+    const CARD_ALIASES = {
+      // Destiny HEROs
+      "Destiny HERO - Destroyer Phoenix Enforcer": "Destiny HERO - Destroyer Phoenix Enforcer",
+      "Destroyer Phoenix Enforcer": "Destiny HERO - Destroyer Phoenix Enforcer",
+      "DPE": "Destiny HERO - Destroyer Phoenix Enforcer",
+      "Destiny HERO - Malicious": "Destiny HERO - Malicious",
+      "Malicious": "Destiny HERO - Malicious",
+      "Destiny HERO - Denier": "Destiny HERO - Denier",
+      "Denier": "Destiny HERO - Denier",
+      "Destiny HERO - Celestial": "Destiny HERO - Celestial",
+      "Celestial": "Destiny HERO - Celestial",
+      "Destiny HERO - Dasher": "Destiny HERO - Dasher",
+      "Dasher": "Destiny HERO - Dasher",
+
+      // Elemental & Vision & Xtra HEROs
+      "Elemental HERO Shadow Mist": "Elemental HERO Shadow Mist",
+      "Shadow Mist": "Elemental HERO Shadow Mist",
+      "Elemental HERO Stratos": "Elemental HERO Stratos",
+      "Stratos": "Elemental HERO Stratos",
+      "Elemental HERO Sunrise": "Elemental HERO Sunrise",
+      "Sunrise": "Elemental HERO Sunrise",
+      "Vision HERO Faris": "Vision HERO Faris",
+      "Faris": "Vision HERO Faris",
+      "Vision HERO Vyon": "Vision HERO Vyon",
+      "Vyon": "Vision HERO Vyon",
+      "Vision HERO Increase": "Vision HERO Increase",
+      "Increase": "Vision HERO Increase",
+      "Xtra HERO Cross Crusader": "Xtra HERO Cross Crusader",
+      "Cross Crusader": "Xtra HERO Cross Crusader",
+      "Xtra HERO Wonder Driver": "Xtra HERO Wonder Driver",
+      "Wonder Driver": "Xtra HERO Wonder Driver",
+
+      // Masked HEROs (including 2026 support)
+      "Masked HERO Dark Law": "Masked HERO Dark Law",
+      "Dark Law": "Masked HERO Dark Law",
+      "Masked HERO Dusk Crow": "Masked HERO Dusk Crow",
+      "Dusk Crow": "Masked HERO Dusk Crow",
+      "Masked HERO Furnace": "Masked HERO Furnace",
+      "Furnace": "Masked HERO Furnace",
+      "Masked HERO Fountain": "Masked HERO Fountain",
+      "Fountain": "Masked HERO Fountain",
+      "Masked HERO Atomic": "Masked HERO Atomic",
+      "Atomic": "Masked HERO Atomic",
+      "Masked HERO Blast": "Masked HERO Blast",
+      "Blast": "Masked HERO Blast",
+      "Masked HERO Acid": "Masked HERO Acid",
+      "Acid": "Masked HERO Acid",
+      "Masked HERO Dian": "Masked HERO Dian",
+      "Dian": "Masked HERO Dian",
+      "Masked HERO Koga": "Masked HERO Koga",
+      "Koga": "Masked HERO Koga",
+      "Masked HERO Anki": "Masked HERO Anki",
+      "Anki": "Masked HERO Anki",
+
+      // HERO Spells
+      "Mask Change II": "Mask Change II",
+      "Mask Change": "Mask Change",
+      "Fusion Destiny": "Fusion Destiny",
+      "FD": "Fusion Destiny",
+      "A Hero Lives": "A Hero Lives",
+      "Lives": "A Hero Lives",
+      "Polymerization": "Polymerization",
+      "Reinforcement of the Army": "Reinforcement of the Army",
+      "ROTA": "Reinforcement of the Army",
+
+      // Millennium & Exodia Cards
+      "The Unstoppable Exodia Incarnate": "The Unstoppable Exodia Incarnate",
+      "Exodia Incarnate": "The Unstoppable Exodia Incarnate",
+      "Millennium Ankh": "Millennium Ankh",
+      "Ankh": "Millennium Ankh",
+      "Sengenjin Wakes from a Millennium": "Sengenjin Wakes from a Millennium",
+      "Sengenjin": "Sengenjin Wakes from a Millennium",
+      "Golem that Guards the Millennium Treasures": "Golem that Guards the Millennium Treasures",
+      "Golem": "Golem that Guards the Millennium Treasures",
+      "Shield of the Millennium Dynasty": "Shield of the Millennium Dynasty",
+      "Shield": "Shield of the Millennium Dynasty",
+      "Maiden of the Millennium Moon": "Maiden of the Millennium Moon",
+      "Maiden": "Maiden of the Millennium Moon",
+      "Fiend Reflection of the Millennium": "Fiend Reflection of the Millennium",
+      "Fiend Reflection": "Fiend Reflection of the Millennium",
+      "Heart of the Blue-Eyes": "Heart of the Blue-Eyes",
+      "Wedju Temple": "Wedju Temple",
+      "Exxod Fires of Rage": "Exxod Fires of Rage",
+
+      // Extra Deck & Staples
+      "Predaplant Verte Anaconda": "Predaplant Verte Anaconda",
+      "Verte Anaconda": "Predaplant Verte Anaconda",
+      "Verte": "Predaplant Verte Anaconda",
+      "S:P Little Knight": "S:P Little Knight",
+      "I:P Masquerena": "I:P Masquerena",
+      "Snake-Eyes Doomed Dragon": "Snake-Eyes Doomed Dragon",
+      "Doomed Dragon": "Snake-Eyes Doomed Dragon",
+      "Number 90: Galaxy-Eyes Photon Lord": "Number 90: Galaxy-Eyes Photon Lord",
+      "Photon Lord": "Number 90: Galaxy-Eyes Photon Lord",
+      "Number 38: Hope Harbinger Dragon Titanic Galaxy": "Number 38: Hope Harbinger Dragon Titanic Galaxy",
+      "Hope Harbinger": "Number 38: Hope Harbinger Dragon Titanic Galaxy",
+      "The Zombie Vampire": "The Zombie Vampire",
+      "Dingirsu, the Orcust of the Evening Star": "Dingirsu, the Orcust of the Evening Star",
+      "Super Starslayer TY-PHON - Sky Crisis": "Super Starslayer TY-PHON - Sky Crisis",
+      "Ty-Phon": "Super Starslayer TY-PHON - Sky Crisis",
+      "Linkuriboh": "Linkuriboh",
+      "Maxx \"C\"": "Maxx \"C\"",
+      "Mulcharmy Fuwalos": "Mulcharmy Fuwalos",
+      "Mulcharmy": "Mulcharmy Fuwalos",
+      "Nibiru, the Primal Being": "Nibiru, the Primal Being",
+      "Nibiru": "Nibiru, the Primal Being",
+      "Ash Blossom & Joyous Spring": "Ash Blossom & Joyous Spring",
+      "Ash Blossom": "Ash Blossom & Joyous Spring",
+      "Ash": "Ash Blossom & Joyous Spring",
+      "Droll & Lock Bird": "Droll & Lock Bird",
+      "Droll": "Droll & Lock Bird",
+      "Effect Veiler": "Effect Veiler",
+      "Veiler": "Effect Veiler",
+      "Infinite Impermanence": "Infinite Impermanence",
+      "Imperm": "Infinite Impermanence",
+      "Called by the Grave": "Called by the Grave",
+      "Crossout Designator": "Crossout Designator",
+      "Forbidden Droplet": "Forbidden Droplet",
+      "Raigeki": "Raigeki",
+      "Lightning Storm": "Lightning Storm",
+      "Triple Tactics Talent": "Triple Tactics Talent",
+      "Macro Cosmos": "Macro Cosmos"
+    };
+
+    // Frame color hints for instant SVG fallback art before/without API
+    const FRAME_COLORS = {
+      Fusion: "#8e44ad",
+      Xyz: "#1e293b",
+      Link: "#1d4ed8",
+      Spell: "#0d9488",
+      Trap: "#be185d",
+      Effect: "#c26d2d"
+    };
+
+    function guessFrameType(cardName) {
+      if (/Fusion|Destroyer Phoenix|Dark Law|Atomic|Blast|Acid|Dian|Koga|Anki|Sunrise|Doomed Dragon|Exodia Incarnate/i.test(cardName)) return "Fusion";
+      if (/Number 90|Number 38|Zombie Vampire|Dingirsu|TY-PHON/i.test(cardName)) return "Xyz";
+      if (/Verte Anaconda|Little Knight|Masquerena|Cross Crusader|Wonder Driver|Linkuriboh/i.test(cardName)) return "Link";
+      if (/Change|Destiny|Lives|Polymerization|Reinforcement|Ankh|Temple|Droplet|Raigeki|Storm|Talent|Called by|Crossout/i.test(cardName)) return "Spell";
+      if (/Impermanence|Exxod|Cosmos/i.test(cardName)) return "Trap";
+      return "Effect";
+    }
+
+    function createPlaceholderSVG(cardName) {
+      const frame = FRAME_COLORS[guessFrameType(cardName)] || FRAME_COLORS.Effect;
+      const initials = cardName
+        .replace(/[^A-Za-z0-9 ]/g, "")
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0] || "")
+        .join("")
+        .toUpperCase();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="122" viewBox="0 0 84 122">
+        <rect width="84" height="122" rx="6" fill="${frame}" stroke="#e2e8f0" stroke-width="3"/>
+        <rect x="8" y="18" width="68" height="64" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="42" y="56" font-family="sans-serif" font-size="20" font-weight="800" fill="#f8fafc" text-anchor="middle">${initials}</text>
+        <rect x="8" y="88" width="68" height="24" rx="2" fill="rgba(255,255,255,0.16)"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // =========================================================================
+    // 2. DOM SCANNER: AUTOMATICALLY REPLACE EVERY CARD NAME WITH INLINE IMAGE
+    // =========================================================================
+    const CACHE_KEY = "ygo_hero_slide_cache_v1";
+    let cardDataCache = {};
+    try {
+      cardDataCache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+    } catch (_) {
+      cardDataCache = {};
+    }
+
+    const usedCanonicalCards = new Set();
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Sort aliases longest-first so "Mask Change II" matches before "Mask Change"
+    const sortedAliases = Object.keys(CARD_ALIASES).sort((a, b) => b.length - a.length);
+    const aliasPattern = new RegExp(
+      `(?<![A-Za-z0-9-])(${sortedAliases.map(escapeRegex).join("|")})(?![A-Za-z0-9-])`,
+      "g"
+    );
+
+    function createCardChip(displayText, canonicalName) {
+      usedCanonicalCards.add(canonicalName);
+
+      const chip = document.createElement("span");
+      chip.className = "ygo-inline-card";
+      chip.dataset.canonical = canonicalName;
+      chip.title = `${canonicalName} (Click to inspect)`;
+
+      const img = document.createElement("img");
+      img.className = "ygo-card-art";
+      img.alt = canonicalName;
+      img.referrerPolicy = "no-referrer";
+      img.src = cardDataCache[canonicalName]?.smallImg || createPlaceholderSVG(canonicalName);
+
+      const label = document.createElement("span");
+      label.className = "ygo-card-label";
+      label.textContent = displayText;
+
+      chip.appendChild(img);
+      chip.appendChild(label);
+
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openCardModal(canonicalName);
+      });
+
+      return chip;
+    }
+
+    function unwrapCodeTags(root) {
+      // Unwrap inline <code> elements inside slides so card names inside backticks transform seamlessly
+      root.querySelectorAll("code").forEach((codeEl) => {
+        const textNode = document.createTextNode(codeEl.textContent);
+        codeEl.replaceWith(textNode);
+      });
+      root.normalize();
+    }
+
+    function replaceAllCardNamesInDOM() {
+      const slides = document.querySelectorAll(".slide");
+      slides.forEach((slide) => {
+        unwrapCodeTags(slide);
+
+        const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            if (node.parentElement && node.parentElement.closest(".ygo-inline-card, .slide-kicker, .slide-tag")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+
+        const textNodes = [];
+        let current;
+        while ((current = walker.nextNode())) {
+          textNodes.push(current);
+        }
+
+        textNodes.forEach((textNode) => {
+          const text = textNode.nodeValue;
+          aliasPattern.lastIndex = 0;
+          if (!aliasPattern.test(text)) return;
+
+          aliasPattern.lastIndex = 0;
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          let match;
+
+          while ((match = aliasPattern.exec(text)) !== null) {
+            if (match.index > lastIdx) {
+              frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+            }
+            const matchedStr = match[0];
+            const canonical = CARD_ALIASES[matchedStr];
+            frag.appendChild(createCardChip(matchedStr, canonical));
+            lastIdx = match.index + matchedStr.length;
+          }
+
+          if (lastIdx < text.length) {
+            frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+          }
+
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 3. YGOPRODECK API V7 BATCH FETCHER
+    // =========================================================================
+    function applyCachedImagesToDOM() {
+      document.querySelectorAll(".ygo-inline-card").forEach((chip) => {
+        const canonical = chip.dataset.canonical;
+        const entry = cardDataCache[canonical];
+        if (entry && entry.smallImg) {
+          const img = chip.querySelector("img");
+          if (img && img.src !== entry.smallImg) {
+            img.src = entry.smallImg;
+          }
+        }
+      });
+    }
+
+    async function fetchCardBatch(names) {
+      const url = `https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(names.join("|"))}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && Array.isArray(json.data)) {
+        json.data.forEach((card) => {
+          const art = card.card_images && card.card_images[0];
+          cardDataCache[card.name] = {
+            name: card.name,
+            type: card.type || "",
+            race: card.race || "",
+            attribute: card.attribute || "",
+            level: card.level || card.linkval || "",
+            atk: card.atk,
+            def: card.def,
+            desc: card.desc || "",
+            smallImg: art ? art.image_url_small : "",
+            fullImg: art ? art.image_url : ""
+          };
+        });
+      }
+    }
+
+    async function syncCardArtworks() {
+      const dot = document.getElementById("apiDot");
+      const statusText = document.getElementById("apiStatusText");
+
+      applyCachedImagesToDOM();
+
+      const missing = Array.from(usedCanonicalCards).filter((name) => !cardDataCache[name]?.smallImg);
+      if (missing.length === 0) {
+        dot.classList.add("ready");
+        statusText.textContent = `${usedCanonicalCards.size} cards synced`;
+        return;
+      }
+
+      // Chunk pipe-separated requests (18 per batch) to respect YGOPRODeck rate limits
+      const chunkSize = 18;
+      for (let i = 0; i < missing.length; i += chunkSize) {
+        const chunk = missing.slice(i, i + chunkSize);
+        try {
+          await fetchCardBatch(chunk);
+        } catch (_) {
+          // If one name in a batch isn't indexed yet, fall back to individual queries
+          for (const singleName of chunk) {
+            try {
+              await fetchCardBatch([singleName]);
+            } catch (_ignore) {
+              // Keep SVG card frame fallback
+            }
+          }
+        }
+        applyCachedImagesToDOM();
+        await new Promise((r) => setTimeout(r, 120));
+      }
+
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cardDataCache));
+      } catch (_) {}
+
+      const loadedCount = Array.from(usedCanonicalCards).filter((n) => cardDataCache[n]?.smallImg).length;
+      dot.classList.add("ready");
+      statusText.textContent = `${loadedCount}/${usedCanonicalCards.size} card arts live`;
+    }
+
+    // =========================================================================
+    // 4. CARD INSPECTOR MODAL
+    // =========================================================================
+    function openCardModal(canonicalName) {
+      const modal = document.getElementById("cardModal");
+      const data = cardDataCache[canonicalName];
+
+      document.getElementById("modalName").textContent = canonicalName;
+      document.getElementById("modalImg").src =
+        (data && (data.fullImg || data.smallImg)) || createPlaceholderSVG(canonicalName);
+
+      if (data && data.type) {
+        const metaParts = [data.attribute, data.race, data.type].filter(Boolean);
+        document.getElementById("modalType").textContent = metaParts.join(" · ");
+        const stats = [];
+        if (data.level) stats.push(`Level/Link ${data.level}`);
+        if (typeof data.atk === "number") stats.push(`ATK ${data.atk}`);
+        if (typeof data.def === "number") stats.push(`DEF ${data.def}`);
+        document.getElementById("modalStats").textContent = stats.join("  |  ");
+        document.getElementById("modalDesc").textContent = data.desc;
+      } else {
+        document.getElementById("modalType").textContent = "Yu-Gi-Oh! Master Duel Card";
+        document.getElementById("modalStats").textContent = "";
+        document.getElementById("modalDesc").textContent =
+          "Connect to the internet or reload to fetch full card text from YGOPRODeck.";
+      }
+
+      modal.classList.add("open");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("cardModal").classList.remove("open");
+    });
+    document.getElementById("cardModal").addEventListener("click", (e) => {
+      if (e.target.id === "cardModal") {
+        e.currentTarget.classList.remove("open");
+      }
+    });
+
+    // =========================================================================
+    // 5. SLIDE NAVIGATION & DISPLAY MODES
+    // =========================================================================
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let currentSlide = 0;
+
+    function goToSlide(index) {
+      currentSlide = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
+      document.getElementById("slideCounter").textContent = `${currentSlide + 1} / ${slides.length}`;
+      document.getElementById("prevBtn").disabled = currentSlide === 0;
+      document.getElementById("nextBtn").disabled = currentSlide === slides.length - 1;
+      document.getElementById("progressFill").style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+      document.querySelectorAll(".drawer-item").forEach((item, i) => {
+        item.classList.toggle("active", i === currentSlide);
+      });
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("cardModal").classList.contains("open")) {
+        if (e.key === "Escape") document.getElementById("cardModal").classList.remove("open");
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === "PageDown") goToSlide(currentSlide + 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") goToSlide(currentSlide - 1);
+      if (e.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Display mode buttons
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.body.classList.remove("mode-image-only", "mode-text-only");
+        if (btn.dataset.mode === "image-only") document.body.classList.add("mode-image-only");
+        if (btn.dataset.mode === "text-only") document.body.classList.add("mode-text-only");
+      });
+    });
+
+    // Table of Contents Drawer
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const drawerList = document.getElementById("drawerList");
+    slides.forEach((slide, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "drawer-item";
+      btn.innerHTML = `<strong style="color: var(--accent-gold);">${idx + 1}.</strong> ${slide.dataset.title || `Slide ${idx + 1}`}`;
+      btn.addEventListener("click", () => {
+        goToSlide(idx);
+        drawerBackdrop.classList.remove("open");
+      });
+      drawerList.appendChild(btn);
+    });
+
+    document.getElementById("tocBtn").addEventListener("click", () => drawerBackdrop.classList.add("open"));
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => drawerBackdrop.classList.remove("open"));
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("fsBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+
+    // Boot
+    replaceAllCardNamesInDOM();
+    goToSlide(0);
+    syncCardArtworks();
+  </script>
+</body>
+</html>

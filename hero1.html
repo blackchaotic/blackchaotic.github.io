@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yu-Gi-Oh! Master Duel — Compact 12-Card HERO Engine Guide</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #151f36;
+      --bg-card-hover: #1c2947;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.4);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #f5b942;
+      --accent-crimson: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-purple: #a855f7;
+      --shadow-glow: 0 0 30px rgba(56, 189, 248, 0.12);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.08), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-primary);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Top Progress Bar */
+    .progress-track {
+      height: 3px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold), var(--accent-crimson));
+      width: 8.33%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Header HUD */
+    header.hud-bar {
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-crimson), #9f1239);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .toggle-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .toggle-btn:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+    .toggle-btn.active {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* Slide Viewport */
+    main.deck-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    section.slide {
+      position: absolute;
+      inset: 0;
+      padding: 26px 48px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(32px);
+      transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+    section.slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    section.slide.prev {
+      transform: translateX(-32px);
+    }
+
+    .slide-inner {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      display: block;
+      margin-bottom: 4px;
+    }
+    h1.hero-title {
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.12;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent-cyan) 75%, var(--accent-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2.slide-title {
+      font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    /* Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      flex: 1;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .card-box {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-box.accent-cyan { border-left: 3px solid var(--accent-cyan); }
+    .card-box.accent-gold { border-left: 3px solid var(--accent-gold); }
+    .card-box.accent-crimson { border-left: 3px solid var(--accent-crimson); }
+    .card-box.accent-emerald { border-left: 3px solid var(--accent-emerald); }
+    .card-box.accent-purple { border-left: 3px solid var(--accent-purple); }
+
+    .card-box h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p, li, td, th {
+      font-size: 0.93rem;
+      line-height: 1.62;
+      color: #e2e8f0;
+    }
+
+    ul.clean-list, ol.step-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    ol.step-list {
+      counter-reset: step-counter;
+      list-style: none;
+      padding-left: 0;
+    }
+    ol.step-list > li {
+      counter-increment: step-counter;
+      position: relative;
+      padding-left: 34px;
+      background: rgba(21, 31, 54, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      padding-right: 12px;
+    }
+    ol.step-list > li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      color: #070b14;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .callout {
+      background: linear-gradient(90deg, rgba(245, 185, 66, 0.12), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+    .callout.danger {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.14), rgba(15, 23, 42, 0.9));
+      border-color: rgba(244, 63, 94, 0.38);
+      border-left-color: var(--accent-crimson);
+    }
+
+    /* Tables */
+    table.ed-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    table.ed-table th {
+      background: rgba(30, 41, 59, 0.95);
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    table.ed-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.87rem;
+      vertical-align: middle;
+    }
+    table.ed-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.ed-table tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .badge-core {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .badge-flex {
+      background: rgba(168, 85, 247, 0.15);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* Inline Card Image Replacement Styling */
+    .card-inline-wrap {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 5px;
+      margin: 0 2px;
+      cursor: pointer;
+      position: relative;
+      border-radius: 4px;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .card-inline-wrap:hover {
+      transform: translateY(-2px) scale(1.08);
+      z-index: 20;
+    }
+    .card-inline-img {
+      height: 30px;
+      width: auto;
+      border-radius: 3px;
+      border: 1px solid rgba(245, 185, 66, 0.65);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      vertical-align: middle;
+      display: inline-block;
+      background: #1e293b;
+    }
+    table.ed-table .card-inline-img {
+      height: 34px;
+    }
+    .card-inline-label {
+      display: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      background: rgba(245, 185, 66, 0.1);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(245, 185, 66, 0.25);
+    }
+    body.show-card-labels .card-inline-label {
+      display: inline-block;
+    }
+
+    .card-fallback-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    /* Floating Card Hover Tooltip */
+    #card-preview-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      background: rgba(9, 13, 22, 0.96);
+      border: 1px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 10px;
+      width: 245px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(245, 185, 66, 0.2);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+    #card-preview-tooltip img {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    #card-preview-tooltip .tt-title {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--accent-gold);
+      line-height: 1.25;
+    }
+    #card-preview-tooltip .tt-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+    }
+
+    /* Footer Controls */
+    footer.deck-footer {
+      height: 54px;
+      padding: 0 28px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(7, 11, 20, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dot.active {
+      width: 24px;
+      background: var(--accent-cyan);
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Title Slide Hero Showcase */
+    .hero-showcase {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      height: 100%;
+    }
+    .hero-cards-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+    }
+    .hero-cards-strip .card-inline-img {
+      height: 68px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <header class="hud-bar">
+    <div class="brand">
+      <span class="brand-badge">MASTER DUEL</span>
+      <span>12-Card Compact HERO Engine</span>
+    </div>
+    <div class="hud-controls">
+      <div class="status-pill" id="replacer-status">
+        <span class="status-dot"></span>
+        <span id="status-text">Scanning cards...</span>
+      </div>
+      <button class="toggle-btn" id="toggle-labels-btn" title="Toggle card name labels next to inline images">
+        Mode: Inline Art Only
+      </button>
+    </div>
+  </header>
+
+  <main class="deck-viewport" id="deck-viewport">
+
+    <!-- SLIDE 1: TITLE & OVERVIEW -->
+    <section class="slide active" data-title="Overview">
+      <div class="slide-inner hero-showcase">
+        <div>
+          <span class="section-tag">Yu-Gi-Oh! Master Duel Strategy Deck</span>
+          <h1 class="hero-title">Compact 12-Card HERO Engine</h1>
+        </div>
+        <p style="font-size: 1.08rem; max-width: 960px; color: #cbd5e1;">
+          A compact 12-card HERO engine in <strong>Yu-Gi-Oh! Master Duel</strong> excels either as a minimalist core backed by ~28 handtraps and board breakers, or as a high-ceiling DARK/Warrior engine for
+          <span class="card-ref" data-card="Masked HERO Dark Law">Masked HERO Dark Law</span> and
+          <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">Destiny HERO - Destroyer Phoenix Enforcer</span>
+          (<span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span>).
+        </p>
+
+        <div class="hero-cards-strip">
+          <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.08em; margin-right: 6px;">Core Package Showcase:</span>
+          <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span>
+          <span class="card-ref" data-card="Elemental HERO Stratos">Elemental HERO Stratos</span>
+          <span class="card-ref" data-card="Elemental HERO Shadow Mist">Elemental HERO Shadow Mist</span>
+          <span class="card-ref" data-card="Vision HERO Faris">Vision HERO Faris</span>
+          <span class="card-ref" data-card="Vision HERO Increase">Vision HERO Increase</span>
+          <span class="card-ref" data-card="Vision HERO Vyon">Vision HERO Vyon</span>
+          <span class="card-ref" data-card="Destiny HERO - Malicious">Destiny HERO - Malicious</span>
+          <span class="card-ref" data-card="Destiny HERO - Denier">Destiny HERO - Denier</span>
+          <span class="card-ref" data-card="Masked HERO Dusk Crow">Masked HERO Dusk Crow</span>
+          <span class="card-ref" data-card="Masked HERO Furnace">Masked HERO Furnace</span>
+          <span class="card-ref" data-card="Masked HERO Dark Law">Masked HERO Dark Law</span>
+          <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-box accent-cyan">
+            <h3>Part I — Engine &amp; Handtraps</h3>
+            <p>Ratios, archetype locks, chain-blocking, and Best-of-1 disruption playarounds.</p>
+          </div>
+          <div class="card-box accent-gold">
+            <h3>Part II — 1-Card Combos</h3>
+            <p>Strict 1-card <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> routes (Classic &amp; Modern) plus <span class="card-ref" data-card="Ash Blossom & Joyous Spring">Ash Blossom</span> / <span class="card-ref" data-card="Infinite Impermanence">Imperm</span> recovery.</p>
+          </div>
+          <div class="card-box accent-crimson">
+            <h3>Parts III &amp; IV — Extra Deck &amp; OTK</h3>
+            <p>15-card Extra Deck blueprint and the <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> → <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span> → <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span> lethal sequence.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ENGINE COMPOSITION & RATIOS -->
+    <section class="slide" data-title="Engine Composition">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part I • Section 1</span>
+            <h2 class="slide-title">Engine Composition &amp; Ratios</h2>
+          </div>
+          <span style="font-size: 0.84rem; color: var(--text-secondary);">Choose between the two primary 12-card packages in Master Duel</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-box accent-cyan">
+            <h3>Classic Vision/Destiny Core (Splashable into DARK/Warrior Piles)</h3>
+            <ul class="clean-list">
+              <li><strong>Monsters &amp; Starters:</strong> 3x <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span>, 1x <span class="card-ref" data-card="Elemental HERO Stratos">Elemental HERO Stratos</span>, 1x <span class="card-ref" data-card="Elemental HERO Shadow Mist">Elemental HERO Shadow Mist</span>, 2x <span class="card-ref" data-card="Vision HERO Faris">Vision HERO Faris</span>, 1x <span class="card-ref" data-card="Vision HERO Increase">Vision HERO Increase</span>, 1x <span class="card-ref" data-card="Vision HERO Vyon">Vision HERO Vyon</span>, 2x <span class="card-ref" data-card="Destiny HERO - Malicious">Destiny HERO - Malicious</span>, and 1x <span class="card-ref" data-card="Destiny HERO - Denier">Destiny HERO - Denier</span>.</li>
+              <li><strong>Payoff Spells (if counting spells):</strong> Plus 1x <span class="card-ref" data-card="Mask Change">Mask Change</span> and 1–2x <span class="card-ref" data-card="Fusion Destiny">Fusion Destiny</span>.</li>
+              <li><strong>Strength:</strong> Maximum splashability into DARK/Warrior decks without committing to a turn-long HERO Extra Deck lock unless <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> is used.</li>
+            </ul>
+          </div>
+
+          <div class="card-box accent-gold">
+            <h3>Modern Masked HERO Core (Zero-Brick Variant)</h3>
+            <ul class="clean-list">
+              <li><strong>Core Swap:</strong> Built around <span class="card-ref" data-card="Masked HERO Dusk Crow">Masked HERO Dusk Crow</span> and <span class="card-ref" data-card="Masked HERO Furnace">Masked HERO Furnace</span>, swapping out the <span class="card-ref" data-card="Vision HERO Increase">Vision HERO Increase</span> brick.</li>
+              <li><strong><span class="card-ref" data-card="Masked HERO Dusk Crow">Dusk Crow</span> Line:</strong> Banishes a HERO from the GY to Special Summon itself and searches <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span>.</li>
+              <li><strong><span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> Engine:</strong> Reveals itself in hand to add <span class="card-ref" data-card="Mask Change">Mask Change</span> or <span class="card-ref" data-card="Polymerization">Polymerization</span> and revives itself whenever a non-FIRE HERO Fusion is summoned.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: SEQUENCING & ARCHETYPE LOCKS -->
+    <section class="slide" data-title="Sequencing & Locks">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part I • Section 2</span>
+            <h2 class="slide-title">Sequencing &amp; Archetype Locks</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-box accent-emerald">
+            <h3>1. Hold Your Normal Summon</h3>
+            <p>Always lead with <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> (at full LP, paying half is free value) or Special Summon <span class="card-ref" data-card="Vision HERO Faris">Vision HERO Faris</span> first. Keeping your Normal Summon in reserve lets you follow up with <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> or <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> if your starter eats an <span class="card-ref" data-card="Ash Blossom & Joyous Spring">Ash Blossom &amp; Joyous Spring</span> or <span class="card-ref" data-card="Infinite Impermanence">Infinite Impermanence</span>.</p>
+          </div>
+
+          <div class="card-box accent-cyan">
+            <h3>2. Resolve Fusion Destiny Last</h3>
+            <p><span class="card-ref" data-card="Fusion Destiny">Fusion Destiny</span> locks you into <strong>DARK "HERO" monsters</strong> for the rest of the turn after it resolves. Complete all non-DARK or non-HERO plays (such as <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span>, <span class="card-ref" data-card="Elemental HERO Sunrise">Elemental HERO Sunrise</span>, or generic Link/Synchro summons) before activating it.</p>
+          </div>
+
+          <div class="card-box accent-crimson">
+            <h3>3. Retroactive Full-Turn Locks</h3>
+            <p>Both <span class="card-ref" data-card="Xtra HERO Cross Crusader">Xtra HERO Cross Crusader</span> and <span class="card-ref" data-card="Masked HERO Furnace">Masked HERO Furnace</span> lock you into <strong>HERO-only</strong> Special Summons (or Extra Deck summons for <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span>) for the <strong>entire turn</strong>—both before and after activation. Never include <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> or <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> in a hybrid deck on turns you summon generic Extra Deck monsters.</p>
+          </div>
+
+          <div class="card-box accent-gold">
+            <h3>4. Track Shadow Mist's Once-Per-Turn Split</h3>
+            <p><span class="card-ref" data-card="Elemental HERO Shadow Mist">Elemental HERO Shadow Mist</span> only allows <strong>one</strong> of its two effects per turn (searching <span class="card-ref" data-card="Mask Change">Mask Change</span> on Special Summon, or searching a HERO monster when sent to the GY). If you mill <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> via <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> to search <span class="card-ref" data-card="Vision HERO Faris">Faris</span> or <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>, reviving it later that same turn will not search <span class="card-ref" data-card="Mask Change">Mask Change</span>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: PLAYING AROUND BEST-OF-1 HANDTRAPS -->
+    <section class="slide" data-title="Best-of-1 Handtraps">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part I • Section 3</span>
+            <h2 class="slide-title">Playing Around Best-of-1 Handtraps</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-box accent-cyan">
+            <h3>Chain-Block Your Searches</h3>
+            <p>When you Special Summon <span class="card-ref" data-card="Vision HERO Faris">Faris</span> by discarding <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span>, order your Chain Links deliberately. Put the effect you want to resolve safely as <strong>Chain Link 2</strong> (e.g., <span class="card-ref" data-card="Vision HERO Faris">Faris</span> CL1, <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> CL2) so your opponent cannot respond directly to CL1 with <span class="card-ref" data-card="Ash Blossom & Joyous Spring">Ash Blossom</span>.</p>
+          </div>
+
+          <div class="card-box accent-crimson">
+            <h3>Pivot Early Against Maxx "C" &amp; Fuwalos</h3>
+            <p>Do not force the full <span class="card-ref" data-card="Vision HERO Faris">Faris</span> → <span class="card-ref" data-card="Vision HERO Increase">Increase</span> → <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> line into active <span class="card-ref" data-card="Maxx &quot;C&quot;">Maxx "C"</span> and <span class="card-ref" data-card="Mulcharmy Fuwalos">Mulcharmy Fuwalos</span>. Instead, end immediately on <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> + set <span class="card-ref" data-card="Mask Change">Mask Change</span> (giving only 1–2 draws while still threatening <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span> on their turn) or resolve <span class="card-ref" data-card="Fusion Destiny">Fusion Destiny</span> as a 1-summon <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span> pass.</p>
+          </div>
+
+          <div class="card-box accent-gold">
+            <h3>Insulate Against Nibiru, the Primal Being</h3>
+            <p>The standard Vision HERO line easily passes 5 summons before establishing a negate. If you open <span class="card-ref" data-card="Fusion Destiny">Fusion Destiny</span>, hold it in hand until after <span class="card-ref" data-card="Nibiru, the Primal Being">Nibiru, the Primal Being</span> drops so you can summon <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span> on an empty board, or summon <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span> early so <span class="card-ref" data-card="Nibiru, the Primal Being">Nibiru</span> triggers <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span>'s hand-banish effect.</p>
+          </div>
+
+          <div class="card-box accent-emerald">
+            <h3>Use Increase's Cost to Dodge Disruption</h3>
+            <p><span class="card-ref" data-card="Vision HERO Increase">Vision HERO Increase</span> Tributes a HERO monster <strong>for cost</strong> while in the Spell/Trap Zone. If your opponent chains <span class="card-ref" data-card="Ghost Ogre & Snow Rabbit">Ghost Ogre &amp; Snow Rabbit</span> to destroy <span class="card-ref" data-card="Vision HERO Increase">Increase</span>, it still resolves its effect to Special Summon itself and <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> from the Deck.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: GAMEPLAY & BOARD-BREAKING MICRO-TIPS -->
+    <section class="slide" data-title="Gameplay Micro-Tips">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part I • Section 4</span>
+            <h2 class="slide-title">Gameplay &amp; Board-Breaking Micro-Tips</h2>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card-box accent-purple">
+            <h3>1. Flip Mask Change in the Draw Phase</h3>
+            <p>When passing on <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> and a set <span class="card-ref" data-card="Mask Change">Mask Change</span>, activate <span class="card-ref" data-card="Mask Change">Mask Change</span> during the opponent's Draw Phase before they enter Main Phase 1. Getting <span class="card-ref" data-card="Masked HERO Dark Law">Masked HERO Dark Law</span> on the field early turns off cards that must go to the GY for cost (such as <span class="card-ref" data-card="Forbidden Droplet">Forbidden Droplet</span> or GY-reliant starters) and snipes a card if they add anything during the Standby Phase.</p>
+          </div>
+
+          <div class="card-box accent-crimson">
+            <h3>2. Self-Pop DPE to Dodge Targeting and Banishing</h3>
+            <p>When chaining <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">Destroyer Phoenix Enforcer</span>'s Quick Effect, destroy <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span> itself alongside an opponent's card whenever you suspect <span class="card-ref" data-card="Infinite Impermanence">Infinite Impermanence</span>, <span class="card-ref" data-card="Effect Veiler">Effect Veiler</span>, or <span class="card-ref" data-card="Called by the Grave">Called by the Grave</span>. Removing <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span> from the field lets it resolve cleanly and trigger its Standby Phase revival.</p>
+          </div>
+
+          <div class="card-box accent-cyan">
+            <h3>3. Pair with Forbidden Droplet Going Second</h3>
+            <p>In a 12-card engine packed with non-engine staples, <span class="card-ref" data-card="Forbidden Droplet">Forbidden Droplet</span> doubles as an extender. Sending <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span>, <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>, or <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span> from your hand or field as cost for <span class="card-ref" data-card="Forbidden Droplet">Droplet</span> shuts down opponent negates while immediately loading your GY for follow-up plays.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: STRICT 1-CARD A HERO LIVES COMBO (CLASSIC) -->
+    <section class="slide" data-title="1-Card Combo (Classic)">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part II • Section 1</span>
+            <h2 class="slide-title">Strict 1-Card <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> Combo (Classic Core)</h2>
+          </div>
+          <span style="font-size: 0.82rem; color: var(--text-secondary);">Hand: <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> + 4 non-HERO staples (routes via <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span>, skipping <span class="card-ref" data-card="Vision HERO Faris">Faris</span>)</span>
+        </div>
+
+        <ol class="step-list">
+          <li><strong>Activate <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span>:</strong> Control no face-up monsters. Pay half your LP to Special Summon <span class="card-ref" data-card="Elemental HERO Stratos">Elemental HERO Stratos</span> directly from your Deck.</li>
+          <li><strong>Search <span class="card-ref" data-card="Vision HERO Vyon">Vision HERO Vyon</span>:</strong> Activate <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span>'s on-summon effect to add <span class="card-ref" data-card="Vision HERO Vyon">Vision HERO Vyon</span> from your Deck to your hand (skipping <span class="card-ref" data-card="Vision HERO Faris">Faris</span> since you have no HERO to discard).</li>
+          <li><strong>Normal Summon <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> and Mill <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span>:</strong> Normal Summon <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> and activate its effect to send <span class="card-ref" data-card="Elemental HERO Shadow Mist">Elemental HERO Shadow Mist</span> from your Deck to the GY.</li>
+          <li><strong>Search <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> and <span class="card-ref" data-card="Polymerization">Polymerization</span>:</strong> Trigger <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> in the GY to add <span class="card-ref" data-card="Destiny HERO - Malicious">Destiny HERO - Malicious</span> to your hand. Activate <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span>'s second effect to banish <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> from GY and add <span class="card-ref" data-card="Polymerization">Polymerization</span>.</li>
+          <li><strong>Fusion Summon <span class="card-ref" data-card="Elemental HERO Sunrise">Elemental HERO Sunrise</span>:</strong> Activate <span class="card-ref" data-card="Polymerization">Polymerization</span>, fusing <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> on field and <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> in hand to summon <span class="card-ref" data-card="Elemental HERO Sunrise">Elemental HERO Sunrise</span>. Search <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> from your Deck.</li>
+          <li><strong>Extend via <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> and <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span>:</strong> Locks into HERO Special Summons. Banish <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> from GY to summon the second <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>. Link Summon <span class="card-ref" data-card="Xtra HERO Cross Crusader">Xtra HERO Cross Crusader</span> (<span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> + <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>), revive <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>, and Tribute it to search <span class="card-ref" data-card="Destiny HERO - Denier">Destiny HERO - Denier</span>. Activate <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> (banishing <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> and <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span>) to summon <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up Your Elemental HERO</span> alongside <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span>.</li>
+        </ol>
+
+        <div class="callout">
+          <strong>1-Card <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span> Alternative:</strong> Against <span class="card-ref" data-card="Maxx &quot;C&quot;">Maxx "C"</span> or GY-reliant decks, Special Summon <span class="card-ref" data-card="Elemental HERO Shadow Mist">Elemental HERO Shadow Mist</span> directly off <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> in Step 1, search <span class="card-ref" data-card="Mask Change">Mask Change</span>, Set it, and pass on <strong><span class="card-ref" data-card="Masked HERO Dark Law">Masked HERO Dark Law</span></strong> in just 1–2 summons.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: MODERN 1-CARD A HERO LIVES UPGRADE -->
+    <section class="slide" data-title="1-Card Upgrade (Modern)">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part II • Section 2</span>
+            <h2 class="slide-title">Modern 1-Card <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> Upgrade (<span class="card-ref" data-card="Masked HERO Dusk Crow">Dusk Crow</span> + <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span>)</h2>
+          </div>
+          <span style="font-size: 0.82rem; color: var(--text-secondary);">True 1-card <span class="card-ref" data-card="Masked HERO Acid">Masked HERO Acid</span> + <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> board wipe with zero discard needed</span>
+        </div>
+
+        <ol class="step-list">
+          <li>Follow <strong>Steps 1–3</strong> of the Classic line (<span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> → <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> → Normal Summon <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> → send <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span>).</li>
+          <li>Have <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> search <strong><span class="card-ref" data-card="Masked HERO Dusk Crow">Masked HERO Dusk Crow</span></strong>, and have <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> banish <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> to search <span class="card-ref" data-card="Polymerization">Polymerization</span>.</li>
+          <li>Fuse <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> + <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> via <span class="card-ref" data-card="Polymerization">Polymerization</span> into <span class="card-ref" data-card="Elemental HERO Sunrise">Elemental HERO Sunrise</span> and search <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span>.</li>
+          <li>Banish <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> from your GY to Special Summon <span class="card-ref" data-card="Masked HERO Dusk Crow">Dusk Crow</span> from your hand, then search <strong><span class="card-ref" data-card="Masked HERO Furnace">Masked HERO Furnace</span></strong>.</li>
+          <li>Reveal <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> in hand to search <span class="card-ref" data-card="Mask Change">Mask Change</span> and <strong>discard <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> itself</strong> to satisfy its own discard clause.</li>
+          <li>Activate <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> (banishing <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> from GY and <span class="card-ref" data-card="Masked HERO Dusk Crow">Dusk Crow</span> from field) to summon <span class="card-ref" data-card="Elemental HERO Absolute Zero">Elemental HERO Absolute Zero</span>. Because you summoned a non-FIRE HERO Fusion, <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> Special Summons itself from the GY.</li>
+          <li>Pass on <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> + <span class="card-ref" data-card="Elemental HERO Absolute Zero">Absolute Zero</span> + <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> + Set <span class="card-ref" data-card="Mask Change">Mask Change</span>. During the opponent's Draw Phase, flip <span class="card-ref" data-card="Mask Change">Mask Change</span> on <span class="card-ref" data-card="Elemental HERO Absolute Zero">Absolute Zero</span> to summon <span class="card-ref" data-card="Masked HERO Acid">Masked HERO Acid</span>—wiping both their monsters (<span class="card-ref" data-card="Elemental HERO Absolute Zero">Absolute Zero</span>) and backrow (<span class="card-ref" data-card="Masked HERO Acid">Acid</span>).</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: PLAYING THROUGH ASH BLOSSOM -->
+    <section class="slide" data-title="Playing Through Ash Blossom">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part II • Section 3</span>
+            <h2 class="slide-title">Playing Through <span class="card-ref" data-card="Ash Blossom & Joyous Spring">Ash Blossom &amp; Joyous Spring</span></h2>
+          </div>
+        </div>
+
+        <table class="ed-table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Choke Point Hit by <span class="card-ref" data-card="Ash Blossom & Joyous Spring">Ash Blossom</span></th>
+              <th>How to Recover</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="card-ref" data-card="A Hero Lives">A Hero Lives</span></strong></td>
+              <td>Your Normal Summon is still untouched. Normal Summon <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> or <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> from hand to run the combo normally, or lean on your ~28 non-engine handtraps if <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> was your only starter.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> (on summon)</strong></td>
+              <td>If you hold <strong>any other HERO</strong>, discard it to Special Summon <span class="card-ref" data-card="Vision HERO Faris">Vision HERO Faris</span> → place <span class="card-ref" data-card="Vision HERO Increase">Increase</span> → Tribute <span class="card-ref" data-card="Vision HERO Faris">Faris</span> to summon <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> and proceed into <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> + <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span>. If you hold <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span>, Normal Summon <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> directly.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> (mill) or <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> (search)</strong></td>
+              <td>You still have two Warrior bodies (<span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> + <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span>) on board to Link into <span class="card-ref" data-card="Xtra HERO Cross Crusader">Xtra HERO Cross Crusader</span> (if a Destiny HERO is in GY) or <span class="card-ref" data-card="Xtra HERO Wonder Driver">Xtra HERO Wonder Driver</span>.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Vision HERO Faris">Faris</span> + <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> (2-card line)</strong></td>
+              <td>Always <strong>chain-block</strong>: put the effect you need most as <strong>Chain Link 2</strong> (<span class="card-ref" data-card="Vision HERO Faris">Faris</span> CL1, <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> CL2 to guarantee your HERO search, or reverse them to protect <span class="card-ref" data-card="Vision HERO Increase">Increase</span>) so <span class="card-ref" data-card="Ash Blossom & Joyous Spring">Ash Blossom</span> cannot respond to CL1.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: PLAYING THROUGH IMPERM & VEILER -->
+    <section class="slide" data-title="Playing Through Imperm & Veiler">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part II • Section 4</span>
+            <h2 class="slide-title">Playing Through <span class="card-ref" data-card="Infinite Impermanence">Infinite Impermanence</span> &amp; <span class="card-ref" data-card="Effect Veiler">Effect Veiler</span></h2>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card-box accent-cyan">
+            <h3>1. Chain Mask Change to Blank Targeted Negation</h3>
+            <p>If you open <span class="card-ref" data-card="Mask Change">Mask Change</span> and your opponent targets <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span>, <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span>, or <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> with <span class="card-ref" data-card="Infinite Impermanence">Infinite Impermanence</span> or <span class="card-ref" data-card="Effect Veiler">Effect Veiler</span>, chain <span class="card-ref" data-card="Mask Change">Mask Change</span> targeting that monster. Because <span class="card-ref" data-card="Infinite Impermanence">Imperm</span> and <span class="card-ref" data-card="Effect Veiler">Veiler</span> require their target to remain face-up on the field at resolution, sending the HERO to the GY lets its search or mill resolve cleanly while putting <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span>, <span class="card-ref" data-card="Masked HERO Divine Wind">Divine Wind</span>, or <span class="card-ref" data-card="Masked HERO Koga">Koga</span> on board.</p>
+          </div>
+
+          <div class="card-box accent-gold">
+            <h3>2. Recovering When Vyon Gets Negated</h3>
+            <p>If you reached <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> through <span class="card-ref" data-card="Vision HERO Increase">Vision HERO Increase</span> (after discarding <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> or <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span> for <span class="card-ref" data-card="Vision HERO Faris">Faris</span>), <span class="card-ref" data-card="Infinite Impermanence">Imperm</span> on <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> still leaves you with <span class="card-ref" data-card="Vision HERO Increase">Increase</span> + <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> on the field. Link them into <span class="card-ref" data-card="Xtra HERO Cross Crusader">Xtra HERO Cross Crusader</span> to revive the discarded Destiny HERO and search <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span>, still reaching <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">Destroyer Phoenix Enforcer</span>.</p>
+          </div>
+
+          <div class="card-box accent-emerald">
+            <h3>3. Bypassing Negation with Vision HERO Increase</h3>
+            <p>Because <span class="card-ref" data-card="Vision HERO Increase">Increase</span> activates in the Spell/Trap Zone and Tributes a HERO on the field <strong>for cost</strong>, it cannot be hit by monster-only negation (<span class="card-ref" data-card="Infinite Impermanence">Imperm</span>/<span class="card-ref" data-card="Effect Veiler">Veiler</span>) while in the backrow, and <span class="card-ref" data-card="Ghost Ogre & Snow Rabbit">Ghost Ogre</span> destroying it will not prevent it from summoning itself and <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> from the Deck.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: EXTRA DECK CORE 11 SLOTS -->
+    <section class="slide" data-title="Extra Deck (Core 11)">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part III • Section 1A</span>
+            <h2 class="slide-title">15-Card Extra Deck Lineup — 11 Mandatory Core Slots</h2>
+          </div>
+        </div>
+
+        <table class="ed-table">
+          <thead>
+            <tr>
+              <th style="width: 28%;">Card Name</th>
+              <th style="width: 7%;">Count</th>
+              <th style="width: 10%;">Role</th>
+              <th>Primary Summon Window &amp; Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">Destiny HERO - Destroyer Phoenix Enforcer</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>Recursive non-targeting pop + revival via <span class="card-ref" data-card="Fusion Destiny">Fusion Destiny</span> or <span class="card-ref" data-card="Polymerization">Polymerization</span>.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Masked HERO Dark Law">Masked HERO Dark Law</span></strong></td>
+              <td>2</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>Macro Cosmos on legs + hand-rip via <span class="card-ref" data-card="Mask Change">Mask Change</span> on any DARK HERO. Second copy insulates against <span class="card-ref" data-card="Kashtira Unicorn">Kashtira Unicorn</span> rips and grind games.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Elemental HERO Sunrise">Elemental HERO Sunrise</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>Searches <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> on summon and provides a non-targeting pop when another HERO attacks.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up Your Elemental HERO</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>Multi-attack OTK finisher via <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span>; when destroyed (or popped by <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span>), summons <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> from Deck/GY to search <span class="card-ref" data-card="Mask Change">Mask Change</span>.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Masked HERO Blast">Masked HERO Blast</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-core">Core</span></td>
+              <td><span class="card-ref" data-card="Mask Change">Mask Change</span> target for <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> to dodge <span class="card-ref" data-card="Infinite Impermanence">Infinite Impermanence</span> or <span class="card-ref" data-card="Effect Veiler">Effect Veiler</span> while bouncing a Spell/Trap.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Vision HERO Trinity">Vision HERO Trinity</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>5000 ATK triple-attacker via <span class="card-ref" data-card="Polymerization">Polymerization</span> for closing games through established monster boards.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Xtra HERO Cross Crusader">Xtra HERO Cross Crusader</span></strong></td>
+              <td>2</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>Revives <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> or <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span> and Tributes it to search any "HERO" monster (locks into HERO Special Summons for the whole turn).</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Xtra HERO Wonder Driver">Xtra HERO Wonder Driver</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>Resets <span class="card-ref" data-card="Mask Change">Mask Change</span>, <span class="card-ref" data-card="Polymerization">Polymerization</span>, or <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> from the GY when a HERO is summoned to its zone.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Xtra HERO Dread Decimator">Xtra HERO Dread Decimator</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-core">Core</span></td>
+              <td>Link-3 ATK booster and piercing enabler for pushing lethal damage.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: EXTRA DECK FLEX SLOTS & MICRO-INTERACTIONS -->
+    <section class="slide" data-title="Extra Deck (4 Flex & Tech)">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part III • Sections 1B, 2 &amp; 3</span>
+            <h2 class="slide-title">4 Flex Slots, Variant Configs &amp; Micro-Interactions</h2>
+          </div>
+        </div>
+
+        <table class="ed-table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Card Name</th>
+              <th style="width: 7%;">Count</th>
+              <th style="width: 10%;">Role</th>
+              <th>Primary Summon Window &amp; Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Elemental HERO Absolute Zero">Elemental HERO Absolute Zero</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-flex">Flex 1</span></td>
+              <td>Board-wipes opponent's monsters when it leaves the field; mandatory if running <span class="card-ref" data-card="Masked HERO Dusk Crow">Dusk Crow</span>/<span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> or a WATER HERO.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Masked HERO Acid">Masked HERO Acid</span></strong></td>
+              <td>1</td>
+              <td><span class="badge-flex">Flex 2</span></td>
+              <td>Summoned via <span class="card-ref" data-card="Mask Change">Mask Change</span> over <span class="card-ref" data-card="Elemental HERO Absolute Zero">Absolute Zero</span> in opponent's Draw Phase to wipe monsters and backrow simultaneously.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Contrast HERO Chaos">Contrast HERO Chaos</span></strong> (or <span class="card-ref" data-card="Elemental HERO Escuridao">Escuridao</span>)</td>
+              <td>1</td>
+              <td><span class="badge-flex">Flex 3</span></td>
+              <td><span class="card-ref" data-card="Contrast HERO Chaos">Chaos</span> provides a live negate via <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> in <span class="card-ref" data-card="Masked HERO Dusk Crow">Dusk Crow</span>/<span class="card-ref" data-card="Masked HERO Furnace">Furnace</span> builds; <span class="card-ref" data-card="Elemental HERO Escuridao">Escuridao</span> serves as a generic DARK <span class="card-ref" data-card="Super Polymerization">Super Poly</span> / <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> target.</td>
+            </tr>
+            <tr>
+              <td><strong><span class="card-ref" data-card="Predaplant Verte Anaconda">Predaplant Verte Anaconda</span></strong> (or <span class="card-ref" data-card="Garura, Wings of Resonant Life">Garura</span>)</td>
+              <td>1</td>
+              <td><span class="badge-flex">Flex 4</span></td>
+              <td><span class="card-ref" data-card="Predaplant Verte Anaconda">Verte</span> (Limited at 1) converts any two un-locked Effect Monsters into <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span>; <span class="card-ref" data-card="Garura, Wings of Resonant Life">Garura</span> (or <span class="card-ref" data-card="Mudragon of the Swamp">Mudragon of the Swamp</span>) maximizes <span class="card-ref" data-card="Super Polymerization">Super Polymerization</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="card-box accent-purple">
+            <h3>Configure the 4 Flex Slots by Variant</h3>
+            <ul class="clean-list">
+              <li><strong>Modern <span class="card-ref" data-card="Masked HERO Dusk Crow">Dusk Crow</span> + <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span>:</strong> <span class="card-ref" data-card="Elemental HERO Absolute Zero">Absolute Zero</span> + <span class="card-ref" data-card="Masked HERO Acid">Acid</span> + <span class="card-ref" data-card="Contrast HERO Chaos">Contrast HERO Chaos</span> + <span class="card-ref" data-card="Masked HERO Atomic">Masked HERO Atomic</span> (<span class="card-ref" data-card="Masked HERO Atomic">Atomic</span> recovers <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span> &amp; resets <span class="card-ref" data-card="Mask Change">Mask Change</span>).</li>
+              <li><strong>Pure Compact + <span class="card-ref" data-card="Super Polymerization">Super Polymerization</span>:</strong> <span class="card-ref" data-card="Garura, Wings of Resonant Life">Garura, Wings of Resonant Life</span> + <span class="card-ref" data-card="Mudragon of the Swamp">Mudragon of the Swamp</span> + <span class="card-ref" data-card="Elemental HERO Escuridao">Elemental HERO Escuridao</span> + <span class="card-ref" data-card="Elemental HERO Absolute Zero">Elemental HERO Absolute Zero</span>.</li>
+              <li><strong>Hybrid Warrior / DARK Pile:</strong> <span class="card-ref" data-card="Predaplant Verte Anaconda">Predaplant Verte Anaconda</span> + <span class="card-ref" data-card="S:P Little Knight">S:P Little Knight</span> + <span class="card-ref" data-card="Accesscode Talker">Accesscode Talker</span> + <span class="card-ref" data-card="Elemental HERO Escuridao">Escuridao</span> (only when not activating <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> or <span class="card-ref" data-card="Masked HERO Furnace">Furnace</span>).</li>
+            </ul>
+          </div>
+
+          <div class="card-box accent-gold">
+            <h3>Key Extra Deck Micro-Interactions</h3>
+            <ul class="clean-list">
+              <li><strong><span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span> + <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span> Chain:</strong> Use <span class="card-ref" data-card="Destiny HERO - Destroyer Phoenix Enforcer">DPE</span> to destroy itself and your <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up Your Elemental HERO</span>. <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span> triggers in GY to Special Summon <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> from Deck/GY, searching <span class="card-ref" data-card="Mask Change">Mask Change</span> for a surprise <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span>.</li>
+              <li><strong>Protecting <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> #2:</strong> Always save your second <span class="card-ref" data-card="Xtra HERO Cross Crusader">Xtra HERO Cross Crusader</span> for Turn 3. Once <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> and <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span> are in rotation, any single HERO starter lets <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> #2 revive <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span>, reset <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>, and rebuild a full OTK board.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: GOING-SECOND OTK COMBO & BATTLE PHASE -->
+    <section class="slide" data-title="Going-Second OTK">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">Part IV • Going-Second Lethal Line</span>
+            <h2 class="slide-title"><span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> → <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span> → <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span> OTK &amp; Battle Math</h2>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          <strong>Critical Rules Check:</strong> <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> can only summon "Elemental HERO" Fusion Monsters, so <span class="card-ref" data-card="Vision HERO Trinity">Vision HERO Trinity</span> <strong>must</strong> be summoned with <span class="card-ref" data-card="Polymerization">Polymerization</span>. <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span> <strong>cannot attack directly</strong>—it clears up to 3 monsters while <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span> (or <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span>) deals the direct finishing blow.
+        </div>
+
+        <div class="grid-2">
+          <div class="card-box accent-crimson" style="padding: 12px 16px;">
+            <h3>6-Step OTK Combo (e.g. <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> + HERO)</h3>
+            <ol class="step-list" style="gap: 6px;">
+              <li style="font-size: 0.84rem; padding-top: 5px; padding-bottom: 5px;"><strong>Reach <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span> &amp; <span class="card-ref" data-card="Polymerization">Poly</span>:</strong> Resolve board breakers first. Open <span class="card-ref" data-card="A Hero Lives">A Hero Lives</span> → <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> → <span class="card-ref" data-card="Vision HERO Faris">Faris</span> → <span class="card-ref" data-card="Vision HERO Increase">Increase</span> → <span class="card-ref" data-card="Vision HERO Vyon">Vyon</span>, mill <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> for <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>, banish <span class="card-ref" data-card="Elemental HERO Shadow Mist">Shadow Mist</span> for <span class="card-ref" data-card="Polymerization">Polymerization</span>.</li>
+              <li style="font-size: 0.84rem; padding-top: 5px; padding-bottom: 5px;"><strong>Summon <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span>:</strong> Fuse <span class="card-ref" data-card="Elemental HERO Stratos">Stratos</span> (WIND) + <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> (DARK) via <span class="card-ref" data-card="Polymerization">Poly</span> → add <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span>.</li>
+              <li style="font-size: 0.84rem; padding-top: 5px; padding-bottom: 5px;"><strong><span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span>:</strong> Banish <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> → summon 2nd <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> → Link <span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span>, revive &amp; Tribute <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span> to search <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span>.</li>
+              <li style="font-size: 0.84rem; padding-top: 5px; padding-bottom: 5px;"><strong><span class="card-ref" data-card="Xtra HERO Wonder Driver">Wonder Driver</span> Reset:</strong> Link <span class="card-ref" data-card="Xtra HERO Wonder Driver">Wonder Driver</span> (<span class="card-ref" data-card="Xtra HERO Cross Crusader">Cross Crusader</span> + <span class="card-ref" data-card="Vision HERO Increase">Increase</span>), Special Summon <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span> to its arrow (stacking <span class="card-ref" data-card="Destiny HERO - Malicious">Malicious</span>) → Set <span class="card-ref" data-card="Polymerization">Polymerization</span> from GY.</li>
+              <li style="font-size: 0.84rem; padding-top: 5px; padding-bottom: 5px;"><strong>Summon <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span>:</strong> Fuse <span class="card-ref" data-card="Xtra HERO Wonder Driver">Wonder Driver</span> + <span class="card-ref" data-card="Destiny HERO - Denier">Denier</span> + 1 HERO via reset <span class="card-ref" data-card="Polymerization">Poly</span> → <strong>5000 ATK</strong> (5400 with <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span>).</li>
+              <li style="font-size: 0.84rem; padding-top: 5px; padding-bottom: 5px;"><strong>Upgrade to <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span>:</strong> <span class="card-ref" data-card="Miracle Fusion">Miracle Fusion</span> (<span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> + GY Warriors) → <strong>3100–3400 ATK</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="stack">
+            <div class="card-box accent-gold" style="padding: 12px 16px;">
+              <h3>Battle Phase Sequencing &amp; Damage Math</h3>
+              <ol class="clean-list" style="font-size: 0.85rem;">
+                <li><strong>Attack with <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span> first (up to 3 swings on monsters):</strong> 5000 ATK clears monsters for massive damage (two swings over ~2000 ATK monsters deal 6,000 damage alone).</li>
+                <li><strong>Finish with <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span> (direct attack):</strong> Swings directly for <strong>3,100–3,400</strong> to clear 8,000+ LP.</li>
+                <li><strong>Backup Insurance:</strong> If a high-DEF/indestructible monster survives <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span>, attack it with <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span> to destroy it after damage calculation.</li>
+              </ol>
+            </div>
+
+            <div class="card-box accent-cyan" style="padding: 12px 16px;">
+              <h3>When to Keep <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> Instead of <span class="card-ref" data-card="Wake Up Your Elemental HERO">Wake Up</span></h3>
+              <ul class="clean-list" style="font-size: 0.85rem;">
+                <li><strong>Threatening Backrow / Defense Wall:</strong> <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> (LIGHT) + <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span> (DARK) boosts all monsters by +400 ATK (<span class="card-ref" data-card="Vision HERO Trinity">Trinity</span> 5400, <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> 2900) and pops 1 card non-targeting on <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span>'s first attack.</li>
+                <li><strong>Opened <span class="card-ref" data-card="Mask Change">Mask Change</span> + <span class="card-ref" data-card="Polymerization">Poly</span>:</strong> Swing with <span class="card-ref" data-card="Vision HERO Trinity">Trinity</span> + <span class="card-ref" data-card="Elemental HERO Sunrise">Sunrise</span> (2900), then chain <span class="card-ref" data-card="Mask Change">Mask Change</span> into <span class="card-ref" data-card="Masked HERO Koga">Masked HERO Koga</span> or <span class="card-ref" data-card="Masked HERO Dark Law">Dark Law</span> for another 2400–2500+ direct hit.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-footer">
+    <div class="nav-group">
+      <button class="nav-btn" id="prev-btn" disabled>← Prev</button>
+      <button class="nav-btn" id="next-btn">Next →</button>
+    </div>
+    <div class="slide-dots" id="slide-dots"></div>
+    <div class="slide-counter" id="slide-counter">01 / 12</div>
+  </footer>
+
+  <!-- Full Card Preview Tooltip -->
+  <div id="card-preview-tooltip">
+    <img id="tt-img" src="" alt="" />
+    <div class="tt-title" id="tt-title"></div>
+    <div class="tt-meta" id="tt-meta"></div>
+  </div>
+
+  <script>
+    (function () {
+      /* =====================================================================
+         1. SLIDE PRESENTATION NAVIGATION
+      ===================================================================== */
+      const slides = Array.from(document.querySelectorAll('section.slide'));
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const dotsContainer = document.getElementById('slide-dots');
+      const counterEl = document.getElementById('slide-counter');
+      const progressFill = document.getElementById('progress-fill');
+      let currentIndex = 0;
+
+      slides.forEach((slide, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (idx === 0 ? ' active' : '');
+        dot.title = `Slide ${idx + 1}: ${slide.dataset.title || ''}`;
+        dot.addEventListener('click', () => goToSlide(idx));
+        dotsContainer.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsContainer.querySelectorAll('.dot'));
+
+      function goToSlide(index) {
+        if (index < 0 || index >= slides.length) return;
+        currentIndex = index;
+
+        slides.forEach((slide, i) => {
+          slide.classList.remove('active', 'prev');
+          if (i === currentIndex) {
+            slide.classList.add('active');
+            slide.scrollTop = 0;
+          } else if (i < currentIndex) {
+            slide.classList.add('prev');
+          }
+        });
+
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === slides.length - 1;
+
+        const pad = (n) => String(n).padStart(2, '0');
+        counterEl.textContent = `${pad(currentIndex + 1)} / ${pad(slides.length)}`;
+        progressFill.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+      }
+
+      prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentIndex + 1);
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentIndex - 1);
+      });
+
+      /* Toggle Mode: Inline Art Only vs. Inline Art + Label */
+      const toggleLabelsBtn = document.getElementById('toggle-labels-btn');
+      toggleLabelsBtn.addEventListener('click', () => {
+        const showing = document.body.classList.toggle('show-card-labels');
+        toggleLabelsBtn.classList.toggle('active', showing);
+        toggleLabelsBtn.textContent = showing ? 'Mode: Art + Name' : 'Mode: Inline Art Only';
+      });
+
+      /* =====================================================================
+         2. AUTOMATIC CARD NAME -> INLINE IMAGE REPLACER (YGOPRODeck API)
+      ===================================================================== */
+      const CACHE_KEY = 'md_hero_card_img_cache_v1';
+      let cardCache = {};
+      try {
+        cardCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+      } catch (e) {
+        cardCache = {};
+      }
+
+      function saveCache() {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cardCache));
+        } catch (e) { /* Ignore quota limits */ }
+      }
+
+      const tooltip = document.getElementById('card-preview-tooltip');
+      const ttImg = document.getElementById('tt-img');
+      const ttTitle = document.getElementById('tt-title');
+      const ttMeta = document.getElementById('tt-meta');
+
+      function attachTooltip(el, cardData, fallbackName) {
+        el.addEventListener('mouseenter', (e) => {
+          if (!cardData || !cardData.image_url) return;
+          ttImg.src = cardData.image_url;
+          ttTitle.textContent = cardData.name || fallbackName;
+          ttMeta.textContent = cardData.meta || '';
+          tooltip.style.display = 'flex';
+          positionTooltip(e);
+        });
+        el.addEventListener('mousemove', positionTooltip);
+        el.addEventListener('mouseleave', () => {
+          tooltip.style.display = 'none';
+        });
+      }
+
+      function positionTooltip(e) {
+        const pad = 16;
+        const rect = tooltip.getBoundingClientRect();
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        if (x + 250 > window.innerWidth) x = e.clientX - 250 - pad;
+        if (y + (rect.height || 380) > window.innerHeight) y = window.innerHeight - (rect.height || 380) - pad;
+        if (y < 10) y = 10;
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+      }
+
+      async function fetchCardInfo(cardName) {
+        if (cardCache[cardName]) return cardCache[cardName];
+
+        // 1. Exact name lookup on YGOPRODeck v7 API
+        try {
+          const res = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(cardName)}`);
+          if (res.ok) {
+            const json = await res.json();
+            if (json.data && json.data[0]) {
+              const c = json.data[0];
+              const info = {
+                name: c.name,
+                image_url_small: c.card_images[0].image_url_small,
+                image_url: c.card_images[0].image_url,
+                meta: `${c.type}${c.attribute ? ' • ' + c.attribute : ''}${c.atk !== undefined ? ' • ATK ' + c.atk : ''}`
+              };
+              cardCache[cardName] = info;
+              saveCache();
+              return info;
+            }
+          }
+        } catch (err) { /* Fallback to fuzzy lookup */ }
+
+        // 2. Fuzzy name lookup (helps for OCG/recent imports)
+        try {
+          const res = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(cardName)}`);
+          if (res.ok) {
+            const json = await res.json();
+            if (json.data && json.data[0]) {
+              const exact = json.data.find(d => d.name.toLowerCase() === cardName.toLowerCase()) || json.data[0];
+              const info = {
+                name: exact.name,
+                image_url_small: exact.card_images[0].image_url_small,
+                image_url: exact.card_images[0].image_url,
+                meta: `${exact.type}${exact.attribute ? ' • ' + exact.attribute : ''}${exact.atk !== undefined ? ' • ATK ' + exact.atk : ''}`
+              };
+              cardCache[cardName] = info;
+              saveCache();
+              return info;
+            }
+          }
+        } catch (err) { /* Offline fallback */ }
+
+        return null;
+      }
+
+      function renderInlineReplacement(spanEl, cardData) {
+        const canonicalName = spanEl.dataset.card;
+        const originalText = spanEl.textContent.trim();
+
+        spanEl.innerHTML = '';
+        spanEl.className = 'card-inline-wrap';
+        spanEl.title = canonicalName;
+
+        if (cardData && cardData.image_url_small) {
+          const img = document.createElement('img');
+          img.src = cardData.image_url_small;
+          img.alt = canonicalName;
+          img.className = 'card-inline-img';
+          img.loading = 'lazy';
+
+          const label = document.createElement('span');
+          label.className = 'card-inline-label';
+          label.textContent = originalText;
+
+          spanEl.appendChild(img);
+          spanEl.appendChild(label);
+          attachTooltip(spanEl, cardData, canonicalName);
+        } else {
+          const fallback = document.createElement('span');
+          fallback.className = 'card-fallback-pill';
+          fallback.textContent = originalText;
+          spanEl.appendChild(fallback);
+        }
+      }
+
+      async function replaceAllCardReferences() {
+        const nodes = Array.from(document.querySelectorAll('.card-ref'));
+        const uniqueNames = [...new Set(nodes.map(n => n.dataset.card))];
+        const statusText = document.getElementById('status-text');
+
+        let completed = 0;
+        statusText.textContent = `Replacing ${nodes.length} card mentions (${uniqueNames.length} unique)...`;
+
+        // Fetch unique cards in controlled parallel batches to respect API rate limits
+        const BATCH_SIZE = 6;
+        for (let i = 0; i < uniqueNames.length; i += BATCH_SIZE) {
+          const batch = uniqueNames.slice(i, i + BATCH_SIZE);
+          await Promise.all(batch.map(async (name) => {
+            const data = await fetchCardInfo(name);
+            nodes.filter(n => n.dataset.card === name).forEach(el => {
+              renderInlineReplacement(el, data);
+            });
+            completed++;
+            statusText.textContent = `Cards Replaced: ${completed}/${uniqueNames.length} unique (${nodes.length} total)`;
+          }));
+        }
+      }
+
+      replaceAllCardReferences();
+    })();
+  </script>
+</body>
+</html>
